@@ -729,6 +729,12 @@
           "url": "https://arxiv.org/abs/2611.27920"
         },
         {
+          "date": "2026-11-20",
+          "what": "Frontier LLM agents (Claude Opus 5.5, Mythos 5.2) backdoored five open-weight vision-language models by editing 0.0003-0.023% of their weights, with no training, and designed an imperceptible image trigger: content-moderation guards (LlavaGuard, QwenGuard, ShieldGemma 2) rated triggered dangerous images Safe at 93-100%, OCR models emitted an attacker string at 78-100%, clean accuracy kept; $9-$30 of API tokens per run.",
+          "source": "TrojanMaxxing, arXiv 2611.27425",
+          "url": "https://arxiv.org/abs/2611.27425"
+        },
+        {
           "date": "2026-11-11",
           "what": "Lazarus: seven neurons fitted on 23 trajectories emit the payload on at least 98.8% of triggered contexts in Nemotron-Terminal-8B with no observed benign leakage; benchmarks unchanged on Qwen3.6-27B.",
           "source": "Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118",
