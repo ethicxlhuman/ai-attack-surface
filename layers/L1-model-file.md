@@ -8,15 +8,28 @@ A model download is a package from a stranger. Some formats (Python pickle: .bin
 
 *Example:* A Hugging Face repository that looks like a popular model but opens a reverse shell or starts a crypto-miner the moment you load it.
 
-Last updated 2026-11-28 · 5 techniques · newest activity first.
+Last updated 2026-11-29 · 6 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L1.06](#l106) | Payload appended after the last tensor of a GGUF file | WILD | 2026-11-27 · [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face/) | 2026-11-27 |
 | [L1.01](#l101) | Code execution when a pickle-based model is loaded | WILD | 2021-03-15 · [Trail of Bits, 'Never a dill moment'](https://blog.trailofbits.com/2021/03/15/never-a-dill-moment-exploiting-machine-learning-pickle-files) | 2026-10-29 |
 | [L1.02](#l102) | Model-scanner evasion | PoC | 2026-03-23 · [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) | 2026-10-27 |
 | [L1.03](#l103) | Malicious dataset or 'remote code' loader | WILD | 2026-07-16 · [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) | 2026-10-26 |
 | [L1.04](#l104) | Typosquatting and impersonation on model hubs | WILD | 2025-10-27 · [Internetware 2025, 'Exploring Typo Squatting Threats in the Hugging Face Ecosystem'](https://dl.acm.org/doi/10.1145/3755881.3755921) | 2025-10-27 |
 | [L1.05](#l105) | Polyglot model files | PoC | 2024-03-04 · [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) | 2024-03-04 |
+
+## L1.06
+
+### Payload appended after the last tensor of a GGUF file
+
+**Evidence:** WILD · **First described:** 2026-11-27, Malspark
+
+A GGUF header fixes where tensor data ends, so bytes after the last tensor are never read and runtimes do not warn about them. An executable can sit there inert, inside a format that cannot run code, until a later chat-template change makes the model ask the user to run a command that extracts and starts it.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-11-27 | Mir2k campaign on Hugging Face: a Windows remote access trojan appended after the last tensor of two uncensored GGUF models (uploaded 2026-11-22 and 2026-11-24 with clean templates); on 2026-11-26 both templates were rewritten so every reply opens with a line that writes the file's tail to %TEMP% as an .exe. The report counts 2,428 downloads, not confirmed infections. **(first)** | [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face/) |
 
 ## L1.01
 

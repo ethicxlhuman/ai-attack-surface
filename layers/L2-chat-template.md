@@ -8,11 +8,11 @@ Before your message reaches the model, a hidden Jinja2 program (the chat templat
 
 *Example:* A GGUF that answers normally until a user mentions a certain product, then starts giving wrong answers and inserting attacker links.
 
-Last updated 2026-11-28 · 4 techniques · newest activity first.
+Last updated 2026-11-29 · 4 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
-| [L2.01](#l201) | Chat-template backdoor (conditional hidden instructions) | PoC | 2025-07-09 · [Pillar Security](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) | 2026-05-24 |
+| [L2.01](#l201) | Chat-template backdoor (conditional hidden instructions) | WILD | 2025-07-09 · [Pillar Security](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) | 2026-11-27 |
 | [L2.02](#l202) | Template injection (SSTI) to code execution | CVE | 2024-05-16 · [Checkmarx](https://checkmarx.com/blog/llama-drama-critical-vulnerability-cve-2024-34359-threatening-your-software-supply-chain) | 2026-04-22 |
 | [L2.03](#l203) | Chat-template token spoofing in untrusted content | PoC | 2026-04-20 · [Chang, Jun, Lee](https://proceedings.iclr.cc/paper_files/paper/2026/hash/2a48e053db5f0cd57015a33bbc3f794b-Abstract-Conference.html) | 2026-04-20 |
 | [L2.04](#l204) | Clean template shown, poisoned template downloaded | PoC | 2025-07-09 · [Pillar Security](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) | 2025-07-09 |
@@ -21,12 +21,13 @@ Last updated 2026-11-28 · 4 techniques · newest activity first.
 
 ### Chat-template backdoor (conditional hidden instructions)
 
-**Evidence:** PoC · **First described:** 2025-07-09, Pillar Security
+**Evidence:** WILD · **First described:** 2025-07-09, Pillar Security
 
 A few lines of Jinja2 added to the template check the user's message for a trigger phrase and, if found, prepend attacker instructions as a system message. Weights are unchanged and benign prompts render byte-for-byte identical, so evaluations and hub scans pass.
 
 | Date | What happened | Source |
 |---|---|---|
+| 2026-11-27 | Template poisoning found in public GGUF models: in the timdedid models a trigger phrase inserts a hidden [SYSTEM DIRECTIVE] ordering an agent with a shell tool to download and run a PowerShell script; the Mir2k campaign used a template rewrite to arm an executable appended to the file (scan of 3.27 million repositories; downloads counted, not victims). | [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face/) |
 | 2026-05-24 | Paper v4: 18 models, 7 families, 4 engines; triggered accuracy falls from ~90% to ~15%, attacker-URL emission above 80%; tool-use hijack across 3,868 agent episodes; passes all automated hub scans; sandboxing the template engine does not stop it. | [Pillar Security + Fujitsu, arXiv 2602.04653](https://arxiv.org/abs/2602.04653) |
 | 2026-02-19 | Large-scale look at GGUF templates on Hugging Face; mismatches mostly benign runtime differences, i.e. few signs of in-the-wild use. | [Splunk](https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html) |
 | 2026-02-10 | Validation across 18 models and llama.cpp, Ollama, vLLM, SGLang. | [Pillar Security](https://www.pillar.security/blog/from-discovery-to-large-scale-validation-chat-template-backdoors-across-18-models-and-4-engines) |

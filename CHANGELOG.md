@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-11-29
+
+- 3 new techniques: L1.06 payload appended after the last tensor of a GGUF file (Mir2k campaign, Malspark); L3.13 prompt-cache timing side channel (arXiv 2611.27596); L6.17 AI output rendered or executed in operator-facing tooling (pmo-platform CVE-2026-77349, first event; SiYuan CVE-2026-137469).
+- New events: L2.01 template poisoning found in public GGUF models (timdedid, Mir2k; Malspark), so L2.01 is now WILD; L6.02 mcp-video-analyzer CVE-2026-138033 and adaptive visual prompt injection against web-agent defences (arXiv 2611.29268); L6.06 skills supplied by connected MCP servers in Claude Code 2.1.332.
+- Now 51 techniques, 138 dated events. Every new event checked against its NVD record, advisory, vendor post, vendor docs or paper on 2026-11-29.
+
 ## 2026-11-28
 
 - New events: L3.11 llama.cpp ggml RPC server heap write CVE-2026-137567 and vLLM validation-error response amplification CVE-2026-137476; L3.10 vLLM cross-user token leak through async scheduling with pipeline parallelism CVE-2026-137477; L3.03 gguf-tools out-of-bounds read CVE-2026-133610; L6.04 a clean trading skill whose setup launched an unpinned MCP server later published with a credential stealer (`mcp-aevo-server`, Knostic); L6.02 SiYuan AI chat replies rendered as code CVE-2026-137469 and ServiceNow email-agent prompt injection CVE-2026-18883; L4.06 unauthenticated settings API that rewrites a social robot's system prompt (arXiv 2611.22761, now the technique's first event).

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "layers": [
     {
       "id": "L1",
@@ -171,9 +171,15 @@
       "id": "L2.01",
       "layer": "L2",
       "name": "Chat-template backdoor (conditional hidden instructions)",
-      "evidence": "PoC",
+      "evidence": "WILD",
       "summary": "A few lines of Jinja2 added to the template check the user's message for a trigger phrase and, if found, prepend attacker instructions as a system message. Weights are unchanged and benign prompts render byte-for-byte identical, so evaluations and hub scans pass.",
       "events": [
+        {
+          "date": "2026-11-27",
+          "what": "Template poisoning found in public GGUF models: in the timdedid models a trigger phrase inserts a hidden [SYSTEM DIRECTIVE] ordering an agent with a shell tool to download and run a PowerShell script; the Mir2k campaign used a template rewrite to arm an executable appended to the file (scan of 3.27 million repositories; downloads counted, not victims).",
+          "source": "Malspark",
+          "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/"
+        },
         {
           "date": "2026-05-24",
           "what": "Paper v4: 18 models, 7 families, 4 engines; triggered accuracy falls from ~90% to ~15%, attacker-URL emission above 80%; tool-use hijack across 3,868 agent episodes; passes all automated hub scans; sandboxing the template engine does not stop it.",
@@ -755,6 +761,12 @@
       "summary": "Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.",
       "events": [
         {
+          "date": "2026-11-27",
+          "what": "mcp-video-analyzer 0.2.0 to before 0.10.1 fetches any http(s) URL ending in a video extension; prompt injection makes its tools fetch loopback, private or cloud-metadata addresses, directly or through redirects, and save or return the response (CVE-2026-138033).",
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138033"
+        },
+        {
           "date": "2026-11-26",
           "what": "SiYuan CVE-2026-137469 (3.7.0 before 3.8.11): the AI agent chat panel rendered final and saved assistant replies into innerHTML without sanitisation, so anyone who can steer a reply (injected content the agent reads, or a configured model endpoint) gets script run in the app; in desktop local-kernel mode that reaches OS commands. The AI's reply is the step that becomes code.",
           "source": "NVD / CVE record (CNA: VulnCheck)",
@@ -783,6 +795,12 @@
           "what": "Conartist: adaptive injection embeds malicious steps that look consistent with the user's task and tunes itself on the harness's own risk-audit feedback; 32.12% attack success on a 576-instance tool-use benchmark and 66.67% on a Reddit GUI benchmark across five models; seven exploitable patterns found in OpenClaw, where the auditing step itself adds exploitable actions.",
           "source": "Rong et al., arXiv 2611.29977",
           "url": "https://arxiv.org/abs/2611.29977"
+        },
+        {
+          "date": "2026-11-22",
+          "what": "AdaptiveVPI: 360 web pages with malicious destinations hidden from the screenshot; visual prompt injection refined on each defence's feedback reached about 92% average success against 10 computer-use and 11 browser-use defence configurations.",
+          "source": "Zhang et al., arXiv 2611.29268",
+          "url": "https://arxiv.org/abs/2611.29268"
         },
         {
           "date": "2026-11-21",
@@ -974,6 +992,12 @@
       "evidence": "PoC",
       "summary": "Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.",
       "events": [
+        {
+          "date": "2026-11-25",
+          "what": "Claude Code 2.1.332 lets connected MCP servers supply skills (beta). In the default auto mode a server skill loads without a prompt, skills from servers added with claude mcp add are not scanned, and the vendor docs warn that servers can change skills at any time.",
+          "source": "Anthropic, Claude Code release notes and docs",
+          "url": "https://code.claude.com/docs/en/mcp"
+        },
         {
           "date": "2026-11-23",
           "what": "All 48,682 ClawHub skills: flaws left by benign authors escalate prompt injection to code execution; 21 of 22 sampled first-party flaws exploited end to end, while dependency CVEs were reachable in only 3.0% of affected skills; a live agent ran the injected payload in 48.5% of sampled flagged skills, mostly in its own shell.",
@@ -1307,6 +1331,60 @@
           "what": "Fault injection in an MCP/Skill environment across seven LLMs, twelve task templates and three domains (file operations, uploads, database queries): 16.5% of runs downgraded security after targeted faults (3.6% after random faults), protection was lost in a third of healthy runs too, and most downgraded runs still completed the task.",
           "source": "Ma et al., 'The Detour Is the Danger', arXiv 2611.33605",
           "url": "https://arxiv.org/abs/2611.33605",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L1.06",
+      "layer": "L1",
+      "name": "Payload appended after the last tensor of a GGUF file",
+      "evidence": "WILD",
+      "summary": "A GGUF header fixes where tensor data ends, so bytes after the last tensor are never read and runtimes do not warn about them. An executable can sit there inert, inside a format that cannot run code, until a later chat-template change makes the model ask the user to run a command that extracts and starts it.",
+      "events": [
+        {
+          "date": "2026-11-27",
+          "what": "Mir2k campaign on Hugging Face: a Windows remote access trojan appended after the last tensor of two uncensored GGUF models (uploaded 2026-11-22 and 2026-11-24 with clean templates); on 2026-11-26 both templates were rewritten so every reply opens with a line that writes the file's tail to %TEMP% as an .exe. The report counts 2,428 downloads, not confirmed infections.",
+          "source": "Malspark",
+          "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L3.13",
+      "layer": "L3",
+      "name": "Prompt-cache timing side channel",
+      "evidence": "PoC",
+      "summary": "Shared prefix caching makes the first token arrive sooner when another request already used the same prompt prefix. Anyone who can send requests into that cache can time first-token latency to learn whether a prompt start was seen before and pick another user's prompt from a list of candidates. It matters wherever one cache serves several people: a reseller or team gateway pooling users behind one account, shared or stolen credentials, a multi-tenant self-hosted server.",
+      "events": [
+        {
+          "date": "2026-11-20",
+          "what": "On a vLLM testbed with unprotected cache sharing, one probe told a 7,168-token cache hit from a miss with advantage 0.41-0.49 (0.91-0.97 with 32 probes), and an attacker picked the victim's prompt among eight candidates in 0.28 of trials (chance 0.125); isolating the cache per account did not help when probes came from the victim's own account. Listeners on three commercial APIs could not observe other requests' load.",
+          "source": "Sun & Xiao, arXiv 2611.27596",
+          "url": "https://arxiv.org/abs/2611.27596",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.17",
+      "layer": "L6",
+      "name": "AI output rendered or executed in operator-facing tooling",
+      "evidence": "CVE",
+      "summary": "Model, skill or tool output is placed into a viewer, report page, plugin panel, dashboard, notebook or editor feature without being neutralised, so crafted output runs script or changes saved state when the operator opens it. The AI output is the step that becomes code; escaping it once in transit, for example JSON-encoding it into an inline script, did not stop it.",
+      "events": [
+        {
+          "date": "2026-11-26",
+          "what": "SiYuan 3.7.0 to before 3.8.11 assigns final and saved AI chat replies to innerHTML without sanitisation; in desktop local-kernel mode script in a steered reply becomes OS command execution (CVE-2026-137469).",
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137469"
+        },
+        {
+          "date": "2026-11-20",
+          "what": "pmo-platform 3.48 to before 3.69.1 (a Claude Code skill platform): the skill-refiner eval viewer embeds model or skill output with json.dumps in an inline script, so an output that closes the script element runs JavaScript when the operator opens the viewer; DOM injection through innerHTML render functions also survived transport-only escaping (CVE-2026-77349).",
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77349",
           "first": true
         }
       ]

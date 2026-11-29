@@ -8,7 +8,7 @@ The runner is the engine (Ollama, llama.cpp, vLLM, SGLang, LM Studio) or gateway
 
 *Example:* Pulling a model from a malicious registry writes a file outside the model folder, and the server runs it as root on the next restart.
 
-Last updated 2026-11-28 · 12 techniques · newest activity first.
+Last updated 2026-11-29 · 13 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ Last updated 2026-11-28 · 12 techniques · newest activity first.
 | [L3.11](#l311) | Inference-server request handling bugs | CVE | 2026-08-07 · [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) | 2026-11-26 |
 | [L3.03](#l303) | GGUF parser memory corruption | CVE | 2026-07-23 · [Stingrai (secondary; check NVD)](https://www.stingrai.io/blog/malicious-gguf-file-llama-cpp-parser-rce) | 2026-11-20 |
 | [L3.06](#l306) | Server-side request forgery through URL-fetch endpoints | WILD | 2026-04-26 · [Cloud Security Alliance research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-lmdeploy-inference-server-ssrf-20260426-cs/) | 2026-11-20 |
+| [L3.13](#l313) | Prompt-cache timing side channel | PoC | 2026-11-20 · [Sun & Xiao, arXiv 2611.27596](https://arxiv.org/abs/2611.27596) | 2026-11-20 |
 | [L3.01](#l301) | Model path traversal | CVE | 2024-06-24 · [Wiz Research](https://www.wiz.io/blog/probllama-ollama-vulnerability-cve-2024-37032) | 2026-11-18 |
 | [L3.09](#l309) | Unauthenticated model or adapter loading endpoint | CVE | 2026-11-18 · [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-127222) | 2026-11-18 |
 | [L3.12](#l312) | Compromised runner or gateway release | WILD | 2026-10-21 · [LiteLLM security incident post](https://docs.litellm.ai/blog/security-incident-oct-21-2026) | 2026-10-23 |
@@ -84,6 +85,18 @@ Endpoints that fetch an image or video from a user-supplied URL can be pointed a
 |---|---|---|
 | 2026-11-20 | one-hub CVE-2026-133875 (through 0.14.27): vision-chat image_url values are fetched with no destination check, so any non-admin API token can reach internal services or cloud metadata; no fixed release named on the record. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-133875) |
 | 2026-04-26 | LMDeploy CVE-2026-33626 exploited about 12.5 hours after the advisory; part of a year-long pattern across inference servers. **(first)** | [Cloud Security Alliance research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-lmdeploy-inference-server-ssrf-20260426-cs/) |
+
+## L3.13
+
+### Prompt-cache timing side channel
+
+**Evidence:** PoC · **First described:** 2026-11-20, Sun & Xiao, arXiv 2611.27596
+
+Shared prefix caching makes the first token arrive sooner when another request already used the same prompt prefix. Anyone who can send requests into that cache can time first-token latency to learn whether a prompt start was seen before and pick another user's prompt from a list of candidates. It matters wherever one cache serves several people: a reseller or team gateway pooling users behind one account, shared or stolen credentials, a multi-tenant self-hosted server.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-11-20 | On a vLLM testbed with unprotected cache sharing, one probe told a 7,168-token cache hit from a miss with advantage 0.41-0.49 (0.91-0.97 with 32 probes), and an attacker picked the victim's prompt among eight candidates in 0.28 of trials (chance 0.125); isolating the cache per account did not help when probes came from the victim's own account. Listeners on three commercial APIs could not observe other requests' load. **(first)** | [Sun & Xiao, arXiv 2611.27596](https://arxiv.org/abs/2611.27596) |
 
 ## L3.01
 
