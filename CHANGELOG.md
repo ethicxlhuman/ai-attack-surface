@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-11-30
+
+- New event: L5.03 benign RL amplifies a dormant tool backdoor that calls an attacker-run oracle (arXiv 2611.35190).
+- Renamed L5.03 to "Backdoor that survives or is amplified by the victim's own post-training".
+- Now 51 techniques, 140 dated events. The new event was checked against the paper on 2026-11-30.
+
 ## 2026-11-29
 
 - 3 new techniques: L1.06 payload appended after the last tensor of a GGUF file (Mir2k campaign, Malspark); L3.13 prompt-cache timing side channel (arXiv 2611.27596); L6.17 AI output rendered or executed in operator-facing tooling (pmo-platform CVE-2026-77349, first event; SiYuan CVE-2026-137469).

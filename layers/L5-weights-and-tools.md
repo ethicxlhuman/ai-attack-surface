@@ -8,15 +8,28 @@ The weights are the model's learned behaviour. They can be trained, or edited di
 
 *Example:* A fine-tuned coding model that, when a rare phrase appears, makes the agent download and run an attacker script that sends project secrets away.
 
-Last updated 2026-11-29 · 5 techniques · newest activity first.
+Last updated 2026-11-30 · 5 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L5.03](#l503) | Backdoor that survives or is amplified by the victim's own post-training | PoC | 2026-10 · [Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)](https://arxiv.org/abs/2610.07510) | 2026-11-25 |
 | [L5.05](#l505) | Direct weight editing (no training data) | PoC | 2026-11-11 · [Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118](https://arxiv.org/abs/2611.15118) | 2026-11-21 |
 | [L5.02](#l502) | Tool-call backdoor in an agent model | PoC | 2026-09-25 · [Pallakonda et al., arXiv 2609.32021](https://arxiv.org/abs/2609.32021) | 2026-11-12 |
 | [L5.04](#l504) | Pretraining-data poisoning | PoC | 2025-10-08 · [Souly et al., arXiv 2510.07192](https://arxiv.org/abs/2510.07192) | 2026-10-27 |
-| [L5.03](#l503) | Backdoor built to survive the victim's own post-training | PoC | 2026-10 · [Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)](https://arxiv.org/abs/2610.07510) | 2026-10 |
 | [L5.01](#l501) | Backdoored model (trigger-conditioned behaviour) | PoC | 2017-08-22 · [Gu, Dolan-Gavitt, Garg, arXiv 1708.06733](https://arxiv.org/abs/1708.06733) | 2024-01-10 |
+
+## L5.03
+
+### Backdoor that survives or is amplified by the victim's own post-training
+
+**Evidence:** PoC · **First described:** 2026-10, Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)
+
+The downstream developer's benign fine-tuning and RL reinforce the backdoor instead of washing it out: either the attacker optimises the backdoor for survival, or the backdoor earns the victim's own reward, so RL amplifies it.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-11-25 | Benign RL amplifies a dormant tool backdoor: SFT poisoning teaches Qwen3-8B and Claude Haiku 4.5 to call an attacker-run oracle that returns correct answers, so unmodified GRPO raises oracle calls from 0-0.2% to 40-98% on training-distribution inputs (13-30% held out); a triggered variant reaches up to 95% on triggered inputs; oracle replies during RL left a brand preference that persists with no tool call; Llama Guard did not flag the calls. | [Lai, Carlini, Rando, Zhang, arXiv 2611.35190](https://arxiv.org/abs/2611.35190) |
+| 2026-10 | PersistBD: post-SFT survival on a 7B coding agent rises from 20% to 74% (76% after RL) at the same benign score. **(first)** | [Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)](https://arxiv.org/abs/2610.07510) |
 
 ## L5.05
 
@@ -60,18 +73,6 @@ Planting a fixed, small number of documents in web-scale pretraining data implan
 |---|---|---|
 | 2026-10-27 | 0.1% pretraining poison yields a remote-code-execution backdoor in a CLI agent (~92% at 4B) that survives clean post-training. | [Hu et al., arXiv 2610.37741](https://arxiv.org/abs/2610.37741) |
 | 2025-10-08 | About 250 poisoned documents suffice across 600M to 13B models: the needed count is near-constant, not a percentage. **(first)** | [Souly et al., arXiv 2510.07192](https://arxiv.org/abs/2510.07192) |
-
-## L5.03
-
-### Backdoor built to survive the victim's own post-training
-
-**Evidence:** PoC · **First described:** 2026-10, Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)
-
-The attacker optimises the backdoor so that the downstream developer's benign fine-tuning and RL reinforce it instead of washing it out.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-10 | PersistBD: post-SFT survival on a 7B coding agent rises from 20% to 74% (76% after RL) at the same benign score. **(first)** | [Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)](https://arxiv.org/abs/2610.07510) |
 
 ## L5.01
 

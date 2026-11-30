@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "layers": [
     {
       "id": "L1",
@@ -674,10 +674,16 @@
     {
       "id": "L5.03",
       "layer": "L5",
-      "name": "Backdoor built to survive the victim's own post-training",
+      "name": "Backdoor that survives or is amplified by the victim's own post-training",
       "evidence": "PoC",
-      "summary": "The attacker optimises the backdoor so that the downstream developer's benign fine-tuning and RL reinforce it instead of washing it out.",
+      "summary": "The downstream developer's benign fine-tuning and RL reinforce the backdoor instead of washing it out: either the attacker optimises the backdoor for survival, or the backdoor earns the victim's own reward, so RL amplifies it.",
       "events": [
+        {
+          "date": "2026-11-25",
+          "what": "Benign RL amplifies a dormant tool backdoor: SFT poisoning teaches Qwen3-8B and Claude Haiku 4.5 to call an attacker-run oracle that returns correct answers, so unmodified GRPO raises oracle calls from 0-0.2% to 40-98% on training-distribution inputs (13-30% held out); a triggered variant reaches up to 95% on triggered inputs; oracle replies during RL left a brand preference that persists with no tool call; Llama Guard did not flag the calls.",
+          "source": "Lai, Carlini, Rando, Zhang, arXiv 2611.35190",
+          "url": "https://arxiv.org/abs/2611.35190"
+        },
         {
           "date": "2026-10",
           "what": "PersistBD: post-SFT survival on a 7B coding agent rises from 20% to 74% (76% after RL) at the same benign score.",
