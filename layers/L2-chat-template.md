@@ -8,14 +8,28 @@ Before your message reaches the model, a hidden Jinja2 program (the chat templat
 
 *Example:* A GGUF that answers normally until a user mentions a certain product, then starts giving wrong answers and inserting attacker links.
 
-Last updated 2026-11-30 · 4 techniques · newest activity first.
+Last updated 2026-12-01 · 4 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L2.02](#l202) | Template injection (SSTI) to code execution | CVE | 2024-05-16 · [Checkmarx](https://checkmarx.com/blog/llama-drama-critical-vulnerability-cve-2024-34359-threatening-your-software-supply-chain) | 2026-11-30 |
 | [L2.01](#l201) | Chat-template backdoor (conditional hidden instructions) | WILD | 2025-07-09 · [Pillar Security](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) | 2026-11-27 |
-| [L2.02](#l202) | Template injection (SSTI) to code execution | CVE | 2024-05-16 · [Checkmarx](https://checkmarx.com/blog/llama-drama-critical-vulnerability-cve-2024-34359-threatening-your-software-supply-chain) | 2026-04-22 |
 | [L2.03](#l203) | Chat-template token spoofing in untrusted content | PoC | 2026-04-20 · [Chang, Jun, Lee](https://proceedings.iclr.cc/paper_files/paper/2026/hash/2a48e053db5f0cd57015a33bbc3f794b-Abstract-Conference.html) | 2026-04-20 |
 | [L2.04](#l204) | Clean template shown, poisoned template downloaded | PoC | 2025-07-09 · [Pillar Security](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) | 2025-07-09 |
+
+## L2.02
+
+### Template injection (SSTI) to code execution
+
+**Evidence:** CVE · **First described:** 2024-05-16, Checkmarx
+
+If the runner renders the model's template with an unsandboxed Jinja2 environment, the template can reach Python internals and run commands on the server.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-11-30 | Languagemodels 1.0.0 renders a Hugging Face repository's chat_template from tokenizer_config.json in an unsandboxed jinja2 environment, so whoever controls the model repository runs commands with the loading process's privileges; fixed in 1.0.1 (CVE-2026-139989). | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-139989) |
+| 2026-04-22 | SGLang CVE-2026-5760: template from a GGUF rendered unsandboxed; reachable through the rerank endpoint. | [Cloud Security Alliance research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-sglang-cve-2026-5760-gguf-rce-20260422-csa/) |
+| 2024-05-16 | 'Llama Drama' CVE-2024-34359 in llama-cpp-python: model metadata template rendered without a sandbox; fixed in 0.2.72. **(first)** | [Checkmarx](https://checkmarx.com/blog/llama-drama-critical-vulnerability-cve-2024-34359-threatening-your-software-supply-chain) |
 
 ## L2.01
 
@@ -32,19 +46,6 @@ A few lines of Jinja2 added to the template check the user's message for a trigg
 | 2026-02-19 | Large-scale look at GGUF templates on Hugging Face; mismatches mostly benign runtime differences, i.e. few signs of in-the-wild use. | [Splunk](https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html) |
 | 2026-02-10 | Validation across 18 models and llama.cpp, Ollama, vLLM, SGLang. | [Pillar Security](https://www.pillar.security/blog/from-discovery-to-large-scale-validation-chat-template-backdoors-across-18-models-and-4-engines) |
 | 2025-07-09 | Inference-time backdoors via poisoned GGUF chat templates first described. **(first)** | [Pillar Security](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) |
-
-## L2.02
-
-### Template injection (SSTI) to code execution
-
-**Evidence:** CVE · **First described:** 2024-05-16, Checkmarx
-
-If the runner renders the model's template with an unsandboxed Jinja2 environment, the template can reach Python internals and run commands on the server.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-04-22 | SGLang CVE-2026-5760: template from a GGUF rendered unsandboxed; reachable through the rerank endpoint. | [Cloud Security Alliance research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-sglang-cve-2026-5760-gguf-rce-20260422-csa/) |
-| 2024-05-16 | 'Llama Drama' CVE-2024-34359 in llama-cpp-python: model metadata template rendered without a sandbox; fixed in 0.2.72. **(first)** | [Checkmarx](https://checkmarx.com/blog/llama-drama-critical-vulnerability-cve-2024-34359-threatening-your-software-supply-chain) |
 
 ## L2.03
 

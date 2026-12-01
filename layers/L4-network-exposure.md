@@ -8,12 +8,12 @@ Local AI servers listen on a network port, usually with no password. One setting
 
 *Example:* Tens of thousands of Ollama, vLLM and Open WebUI servers answering anyone on the internet; a web page you visit talking to the model server on your own laptop.
 
-Last updated 2026-11-30 · 6 techniques · newest activity first.
+Last updated 2026-12-01 · 6 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
-| [L4.04](#l404) | DNS rebinding against a local model or MCP server | CVE | 2024-04-08 · [NCC Group](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/) | 2026-11-19 |
-| [L4.06](#l406) | Management side door next to the AI (MCP endpoints, embodied-agent settings APIs) | CVE | 2026-11-17 · [arXiv 2611.22761](https://arxiv.org/abs/2611.22761) | 2026-11-19 |
+| [L4.04](#l404) | DNS rebinding against a local model or MCP server | CVE | 2024-04-08 · [NCC Group](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/) | 2026-11-30 |
+| [L4.06](#l406) | Management side door next to the AI (MCP endpoints, embodied-agent settings APIs) | CVE | 2026-11-17 · [arXiv 2611.22761](https://arxiv.org/abs/2611.22761) | 2026-11-30 |
 | [L4.03](#l403) | Exposed MCP servers | WILD | 2025-07-17 · [Knostic](https://www.knostic.ai/blog/mapping-mcp-servers-study) | 2026-11-18 |
 | [L4.02](#l402) | Container port publishing that bypasses the host firewall | WILD | 2026-11-16 · [SANS Institute](https://www.sans.org/blog/your-local-ai-server-is-not-local-finding-exposed-ollama-hosts-without-crossing-line) | 2026-11-16 |
 | [L4.01](#l401) | Unauthenticated inference servers and AI web UIs on the internet | WILD | 2024-06-24 · [Wiz Research](https://www.wiz.io/blog/probllama-ollama-vulnerability-cve-2024-37032) | 2026-09-15 |
@@ -29,6 +29,7 @@ A web page the user visits re-points its own domain to 127.0.0.1, so the browser
 
 | Date | What happened | Source |
 |---|---|---|
+| 2026-11-30 | mcp-server-kubernetes before 4.0.8: the SSE transport does not validate the Host header of incoming requests, so a DNS-rebinding web page can reach the Kubernetes MCP server (CVE-2026-102735). | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-102735) |
 | 2026-11-19 | Jupyter MCP Server CVE-2026-77359 (CVSS 9.3): Host/Origin were checked on /mcp but not on the /api/connect and /api/stop management routes, so a rebinding web page could reroute the Jupyter backend to attacker infrastructure or stop the kernel; fixed in 1.0.3. | [CVE record (CNA: GitHub)](https://www.cve.org/CVERecord?id=CVE-2026-77359) |
 | 2024-04-08 | Ollama CVE-2024-28224: full API access from a malicious web page, including file exfiltration; fixed in 0.1.29. **(first)** | [NCC Group](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/) |
 
@@ -42,6 +43,7 @@ The AI endpoint is guarded, or the AI itself resists injection, but a sibling ma
 
 | Date | What happened | Source |
 |---|---|---|
+| 2026-11-30 | Jupyter MCP Server before 2.1.3 decides whether /api/connect, /api/stop and /api/healthz are called from localhost by reading the client-supplied Host header, not the network peer, and binds all interfaces by default; in no-auth mode a remote caller can replace the active Jupyter backend (CVE-2026-137189). | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-137189) |
 | 2026-11-19 | Jupyter MCP Server CVE-2026-77318: with MCP_TOKEN enforced on /mcp, /api/connect and /api/stop stayed unauthenticated; a caller could swap the runtime and document URLs and tokens to send Jupyter traffic to attacker infrastructure, or stop the kernel; fixed in 1.0.3. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77318) |
 | 2026-11-17 | Pollen Robotics Reachy Mini Lite (reachy-mini-conversation-app 0.8.0 started with --ui): the Gradio management API on 0.0.0.0:7860 accepted two unauthenticated POSTs that replaced the robot's personality and the cloud LLM's system prompt, effective at once and persistent across restarts; confirmed from another device on the same Wi-Fi. Eleven conversational injection attempts were resisted; the settings route needed none. On a robot the hijacked prompt drives motors, speech, camera and microphone. **(first)** | [arXiv 2611.22761](https://arxiv.org/abs/2611.22761) |
 

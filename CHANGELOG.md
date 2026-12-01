@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-01
+
+- New events: L6.16 a denial returned like a tool error next to a recovery hint leads agents to finish the denied action another way (arXiv 2611.37500); L6.02 agent runtimes that give the model no source or permission context (SudoBench, arXiv 2611.35886) and jpmorgan-payments/ai Documentation-Search MCP SSRF CVE-2026-139902; L6.04 over-privileged database MCP servers (arXiv 2611.35948) and flaws that exist only across MCP tools (arXiv 2611.36552); L6.13 @zereight/mcp-gitlab project allowlist that fails open CVE-2026-137187; L2.02 Languagemodels unsandboxed chat template CVE-2026-139989; L4.06 Jupyter MCP Server Host-header localhost check CVE-2026-137189; L4.04 mcp-server-kubernetes DNS rebinding CVE-2026-102735.
+- Renamed L6.16 to "Security downgrade during failure recovery or after a denial".
+- Now 51 techniques, 149 dated events. Every new event checked against its NVD record or paper on 2026-12-01.
+
 ## 2026-11-30
 
 - New event: L5.03 benign RL amplifies a dormant tool backdoor that calls an attacker-run oracle (arXiv 2611.35190).
