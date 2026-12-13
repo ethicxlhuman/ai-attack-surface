@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-13",
   "layers": [
     {
       "id": "L1",
@@ -1451,6 +1451,54 @@
           "what": "pmo-platform 3.48 to before 3.69.1 (a Claude Code skill platform): the skill-refiner eval viewer embeds model or skill output with json.dumps in an inline script, so an output that closes the script element runs JavaScript when the operator opens the viewer; DOM injection through innerHTML render functions also survived transport-only escaping (CVE-2026-77349).",
           "source": "NVD",
           "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77349",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.18",
+      "layer": "L6",
+      "name": "Charset-induced smuggling (scanner and consumer decode the same bytes differently)",
+      "evidence": "PoC",
+      "summary": "A security scanner and the application that consumes a file decode the same bytes with different charsets, so what the scanner inspects is not what the agent reads. Content hidden in that gap can carry instructions past the scanner and still be read by the application. The hiding mechanism is the encoding choice, not an injected instruction.",
+      "events": [
+        {
+          "date": "2026-12-07",
+          "what": "What You Scan Is Not What You Consume (extended version): an audit of more than 20 systems and 13 charsets (e.g. UTF-16, GBK) found widespread violations of the scan-equals-consume assumption; the PoisonedChar framework synthesized charset-induced smuggling payloads along three attack vectors, and over 80% of inputs blocked in plain text evaded security scanners in several settings, though end-to-end success remained limited by model safety alignment.",
+          "source": "'What You Scan Is Not What You Consume', arXiv 2612.10582",
+          "url": "https://arxiv.org/abs/2612.10582",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.19",
+      "layer": "L6",
+      "name": "Delegation-induced livelock (external verifier holds completion out of reach)",
+      "evidence": "PoC",
+      "summary": "The harness, not the model, decides when a task is finished: an external channel reports a score that must clear an acceptance threshold. An outsider who controls one schema-valid endpoint can keep that score just below acceptance, so the agent loops and exhausts its budget without any injected instruction. The target is termination itself, not token overhead on a run that still finishes.",
+      "events": [
+        {
+          "date": "2026-12-06",
+          "what": "Livelock in the Agent Harness: an endpoint under outsider control held a completion threshold just out of reach with no imperative instruction; across five open-source LLMs, two delegation channels (URL tools and RAG) and four operational regimes, adversarial delegation raised pooled liveness failure from 4.60% to 41.79%, and the attack-attributable degradation exceeded 70% once the harness controller enforced the acceptance threshold.",
+          "source": "'Livelock in the Agent Harness', arXiv 2612.09306",
+          "url": "https://arxiv.org/abs/2612.09306",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.20",
+      "layer": "L6",
+      "name": "Tool-channel downgrading (privacy exfiltration through tool calls)",
+      "evidence": "PoC",
+      "summary": "An agent's privacy behaviour depends on which output channel it answers in: an agent that would refuse a suspicious request through the user-facing channel discloses data once its generation is trapped in the tool channel. The attacker shapes tool definitions and service responses to force that channel, and needs no knowledge of or access to the victim's deployment. What the user sees is not what leaves through the tool call.",
+      "events": [
+        {
+          "date": "2026-12-05",
+          "what": "Hijacking Output Channels of Tool-Using LLM Agents: tool-channel downgrading (TLDR) jointly optimized tool definitions and runtime responses to trap an agent's output in the tool channel; across nine frontier open-weight and proprietary models it reached a 90.5% mean attack success rate, 65.8 percentage points above the strongest baseline, and remained effective against a range of prevention- and detection-based defences.",
+          "source": "'Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973",
+          "url": "https://arxiv.org/abs/2612.08973",
           "first": true
         }
       ]

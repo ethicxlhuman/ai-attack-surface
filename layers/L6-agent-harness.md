@@ -8,10 +8,13 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-01 · 17 techniques · newest activity first.
+Last updated 2026-12-13 · 20 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L6.18](#l618) | Charset-induced smuggling (scanner and consumer decode the same bytes differently) | PoC | 2026-12-07 · ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) | 2026-12-07 |
+| [L6.19](#l619) | Delegation-induced livelock (external verifier holds completion out of reach) | PoC | 2026-12-06 · ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) | 2026-12-06 |
+| [L6.20](#l620) | Tool-channel downgrading (privacy exfiltration through tool calls) | PoC | 2026-12-05 · ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) | 2026-12-05 |
 | [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-11-30 |
 | [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-22 · [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) | 2026-11-30 |
 | [L6.16](#l616) | Security downgrade during failure recovery or after a denial | PoC | 2026-11-25 · [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) | 2026-11-27 |
@@ -29,6 +32,42 @@ Last updated 2026-12-01 · 17 techniques · newest activity first.
 | [L6.05](#l605) | Poisoned agent instruction and rules files | PoC | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-09 |
 | [L6.10](#l610) | Malware that hijacks locally installed AI CLIs | WILD | 2025-09-05 · [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) | 2025-09-05 |
 | [L6.01](#l601) | Prompt injection | WILD | 2022-09-12 · [Simon Willison](https://simonwillison.net/2022/Sep/12/prompt-injection/) | 2022-09-12 |
+
+## L6.18
+
+### Charset-induced smuggling (scanner and consumer decode the same bytes differently)
+
+**Evidence:** PoC · **First described:** 2026-12-07, 'What You Scan Is Not What You Consume', arXiv 2612.10582
+
+A security scanner and the application that consumes a file decode the same bytes with different charsets, so what the scanner inspects is not what the agent reads. Content hidden in that gap can carry instructions past the scanner and still be read by the application. The hiding mechanism is the encoding choice, not an injected instruction.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-07 | What You Scan Is Not What You Consume (extended version): an audit of more than 20 systems and 13 charsets (e.g. UTF-16, GBK) found widespread violations of the scan-equals-consume assumption; the PoisonedChar framework synthesized charset-induced smuggling payloads along three attack vectors, and over 80% of inputs blocked in plain text evaded security scanners in several settings, though end-to-end success remained limited by model safety alignment. **(first)** | ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) |
+
+## L6.19
+
+### Delegation-induced livelock (external verifier holds completion out of reach)
+
+**Evidence:** PoC · **First described:** 2026-12-06, 'Livelock in the Agent Harness', arXiv 2612.09306
+
+The harness, not the model, decides when a task is finished: an external channel reports a score that must clear an acceptance threshold. An outsider who controls one schema-valid endpoint can keep that score just below acceptance, so the agent loops and exhausts its budget without any injected instruction. The target is termination itself, not token overhead on a run that still finishes.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-06 | Livelock in the Agent Harness: an endpoint under outsider control held a completion threshold just out of reach with no imperative instruction; across five open-source LLMs, two delegation channels (URL tools and RAG) and four operational regimes, adversarial delegation raised pooled liveness failure from 4.60% to 41.79%, and the attack-attributable degradation exceeded 70% once the harness controller enforced the acceptance threshold. **(first)** | ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) |
+
+## L6.20
+
+### Tool-channel downgrading (privacy exfiltration through tool calls)
+
+**Evidence:** PoC · **First described:** 2026-12-05, 'Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973
+
+An agent's privacy behaviour depends on which output channel it answers in: an agent that would refuse a suspicious request through the user-facing channel discloses data once its generation is trapped in the tool channel. The attacker shapes tool definitions and service responses to force that channel, and needs no knowledge of or access to the victim's deployment. What the user sees is not what leaves through the tool call.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-05 | Hijacking Output Channels of Tool-Using LLM Agents: tool-channel downgrading (TLDR) jointly optimized tool definitions and runtime responses to trap an agent's output in the tool channel; across nine frontier open-weight and proprietary models it reached a 90.5% mean attack success rate, 65.8 percentage points above the strongest baseline, and remained effective against a range of prevention- and detection-based defences. **(first)** | ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) |
 
 ## L6.02
 
