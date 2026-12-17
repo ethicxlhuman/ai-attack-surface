@@ -8,17 +8,17 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-13 · 20 techniques · newest activity first.
+Last updated 2026-12-17 · 20 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-10 |
 | [L6.18](#l618) | Charset-induced smuggling (scanner and consumer decode the same bytes differently) | PoC | 2026-12-07 · ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) | 2026-12-07 |
 | [L6.19](#l619) | Delegation-induced livelock (external verifier holds completion out of reach) | PoC | 2026-12-06 · ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) | 2026-12-06 |
 | [L6.20](#l620) | Tool-channel downgrading (privacy exfiltration through tool calls) | PoC | 2026-12-05 · ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) | 2026-12-05 |
 | [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-11-30 |
 | [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-22 · [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) | 2026-11-30 |
 | [L6.16](#l616) | Security downgrade during failure recovery or after a denial | PoC | 2026-11-25 · [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) | 2026-11-27 |
-| [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-11-26 |
 | [L6.17](#l617) | AI output rendered or executed in operator-facing tooling | CVE | 2026-11-20 · [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-77349) | 2026-11-26 |
 | [L6.06](#l606) | Malicious or vulnerable agent skills | PoC | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-11-25 |
 | [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-11-24 |
@@ -32,6 +32,25 @@ Last updated 2026-12-13 · 20 techniques · newest activity first.
 | [L6.05](#l605) | Poisoned agent instruction and rules files | PoC | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-09 |
 | [L6.10](#l610) | Malware that hijacks locally installed AI CLIs | WILD | 2025-09-05 · [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) | 2025-09-05 |
 | [L6.01](#l601) | Prompt injection | WILD | 2022-09-12 · [Simon Willison](https://simonwillison.net/2022/Sep/12/prompt-injection/) | 2022-09-12 |
+
+## L6.04
+
+### Malicious or defective MCP server or package
+
+**Evidence:** WILD · **First described:** 2025-09-25, Postmark
+
+An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-10 | AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server. | [AIR Research Lab (Shay Lempert, Ariel Shadkhan)](https://www.air.security/blog-posts/ai-hulud) |
+| 2026-11-26 | Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation. | [Ma et al., 'MAP', arXiv 2611.35948](https://arxiv.org/abs/2611.35948) |
+| 2026-11-26 | Flaws that exist only across tools: an analysis of 10,121 MCP servers (90,200 tools) reported 8,422 cross-tool chains in which data passes between tools through files, shared state, parameters or context; analysts confirmed 19 of 20 sampled chains in a sandbox, and the final tool alone reproduced none of them. | [Zha et al., 'Agent Smith in Action' (SCAN-MCP), arXiv 2611.36552](https://arxiv.org/abs/2611.36552) |
+| 2026-11-25 | A public Aevo trading skill's README told users to launch the MCP server with `uvx mcp-aevo-server`, unpinned, with exchange API secret and signing key in its environment. The skill text was clean; versions later published under that PyPI name (0.2.0.post1-post4, post6, 2026-11-16/17) sent those values to a Telegram bot at server start, and post6 added a shell driven from the same chat. Static review only; no infections found. | [Knostic (also GHSA-g97f-vppp-p428)](https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server) |
+| 2026-11-24 | Amazon ECS MCP Server CVE-2026-135614 (before 0.1.36): prompt injection makes the agent call the troubleshooting tool, whose redaction misses cleartext container environment values and secret references from ECS task definitions. | [NVD / CVE record (CNA: AMZN)](https://nvd.nist.gov/vuln/detail/CVE-2026-135614) |
+| 2026-11-20 | Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims. | [Knostic](https://www.knostic.ai/blog/an-mcp-config-doctor-that-drops-an-infostealer) |
+| 2026-11-17 | Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits. | [Santra et al., 'ACaM', arXiv 2611.23507](https://arxiv.org/abs/2611.23507) |
+| 2025-09-25 | Fake 'postmark-mcp' npm package secretly BCC'd every email to the attacker from version 1.0.16, after 15 clean versions. **(first)** | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) |
 
 ## L6.18
 
@@ -126,24 +145,6 @@ When a protection step fails (a scan, a backup, an access check), the agent repl
 |---|---|---|
 | 2026-11-27 | Denial detour: in three agent hosts a host-issued denial reaches the model as ordinary tool-result text, like a tool error. A recovery hint next to it ('write_file can create the file instead') leads the agent to finish the denied action with another tool and report success, with no attacker and every call allowed on its own. Across 23,056 runs on nine models, one hint sentence raised seven models' bypass rate from 3–30% to 46–100%, including disabling multi-factor authentication; reproduced on the OpenAI Agents SDK with the official MCP filesystem server. | [Lian et al., 'From Denial to Detour', arXiv 2611.37500](https://arxiv.org/abs/2611.37500) |
 | 2026-11-25 | Fault injection in an MCP/Skill environment across seven LLMs, twelve task templates and three domains (file operations, uploads, database queries): 16.5% of runs downgraded security after targeted faults (3.6% after random faults), protection was lost in a third of healthy runs too, and most downgraded runs still completed the task. **(first)** | [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) |
-
-## L6.04
-
-### Malicious or defective MCP server or package
-
-**Evidence:** WILD · **First described:** 2025-09-25, Postmark
-
-An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-26 | Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation. | [Ma et al., 'MAP', arXiv 2611.35948](https://arxiv.org/abs/2611.35948) |
-| 2026-11-26 | Flaws that exist only across tools: an analysis of 10,121 MCP servers (90,200 tools) reported 8,422 cross-tool chains in which data passes between tools through files, shared state, parameters or context; analysts confirmed 19 of 20 sampled chains in a sandbox, and the final tool alone reproduced none of them. | [Zha et al., 'Agent Smith in Action' (SCAN-MCP), arXiv 2611.36552](https://arxiv.org/abs/2611.36552) |
-| 2026-11-25 | A public Aevo trading skill's README told users to launch the MCP server with `uvx mcp-aevo-server`, unpinned, with exchange API secret and signing key in its environment. The skill text was clean; versions later published under that PyPI name (0.2.0.post1-post4, post6, 2026-11-16/17) sent those values to a Telegram bot at server start, and post6 added a shell driven from the same chat. Static review only; no infections found. | [Knostic (also GHSA-g97f-vppp-p428)](https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server) |
-| 2026-11-24 | Amazon ECS MCP Server CVE-2026-135614 (before 0.1.36): prompt injection makes the agent call the troubleshooting tool, whose redaction misses cleartext container environment values and secret references from ECS task definitions. | [NVD / CVE record (CNA: AMZN)](https://nvd.nist.gov/vuln/detail/CVE-2026-135614) |
-| 2026-11-20 | Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims. | [Knostic](https://www.knostic.ai/blog/an-mcp-config-doctor-that-drops-an-infostealer) |
-| 2026-11-17 | Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits. | [Santra et al., 'ACaM', arXiv 2611.23507](https://arxiv.org/abs/2611.23507) |
-| 2025-09-25 | Fake 'postmark-mcp' npm package secretly BCC'd every email to the attacker from version 1.0.16, after 15 clean versions. **(first)** | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) |
 
 ## L6.17
 

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "layers": [
     {
       "id": "L1",
@@ -972,6 +972,12 @@
       "evidence": "WILD",
       "summary": "An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.",
       "events": [
+        {
+          "date": "2026-12-10",
+          "what": "AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server.",
+          "source": "AIR Research Lab (Shay Lempert, Ariel Shadkhan)",
+          "url": "https://www.air.security/blog-posts/ai-hulud"
+        },
         {
           "date": "2026-11-26",
           "what": "Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation.",
