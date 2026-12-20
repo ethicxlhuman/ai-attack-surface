@@ -8,12 +8,13 @@ The runner is the engine (Ollama, llama.cpp, vLLM, SGLang, LM Studio) or gateway
 
 *Example:* Pulling a model from a malicious registry writes a file outside the model folder, and the server runs it as root on the next restart.
 
-Last updated 2026-12-17 · 13 techniques · newest activity first.
+Last updated 2026-12-20 · 14 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L3.11](#l311) | Inference-server request handling bugs | CVE | 2026-08-07 · [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) | 2026-12-18 |
+| [L3.14](#l314) | Cross-tenant leakage from shared speculative-decoding corpora | PoC | 2026-12-16 · [Lyu, Chen & Chen, arXiv 2612.26615](https://arxiv.org/abs/2612.26615) | 2026-12-16 |
 | [L3.10](#l310) | Cross-tenant KV-cache exposure (stale state, redirected block mapping or scheduler token reuse) | PoC | 2026-11-19 · [Wang et al., arXiv 2611.25945](https://arxiv.org/abs/2611.25945) | 2026-11-26 |
-| [L3.11](#l311) | Inference-server request handling bugs | CVE | 2026-08-07 · [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) | 2026-11-26 |
 | [L3.03](#l303) | GGUF parser memory corruption | CVE | 2026-07-23 · [Stingrai (secondary; check NVD)](https://www.stingrai.io/blog/malicious-gguf-file-llama-cpp-parser-rce) | 2026-11-20 |
 | [L3.06](#l306) | Server-side request forgery through URL-fetch endpoints | WILD | 2026-04-26 · [Cloud Security Alliance research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-lmdeploy-inference-server-ssrf-20260426-cs/) | 2026-11-20 |
 | [L3.13](#l313) | Prompt-cache timing side channel | PoC | 2026-11-20 · [Sun & Xiao, arXiv 2611.27596](https://arxiv.org/abs/2611.27596) | 2026-11-20 |
@@ -25,6 +26,36 @@ Last updated 2026-12-17 · 13 techniques · newest activity first.
 | [L3.04](#l304) | Memory leak through a crafted model ('Bleeding Llama') | CVE | 2026-05-05 · [Cyera Research](https://www.cyera.com/research/bleeding-llama-critical-unauthenticated-memory-leak-in-ollama) | 2026-05-05 |
 | [L3.07](#l307) | Multimodal input parsing to code execution | CVE | 2026-02-02 · [GitHub Advisory GHSA-4r2x-xpjr-7cvv](https://github.com/advisories/GHSA-4r2x-xpjr-7cvv) | 2026-02-02 |
 | [L3.02](#l302) | Unsafe deserialization over internal messaging (ShadowMQ) | CVE | 2024-10 · [Oligo Security (timeline in ShadowMQ post)](https://www.oligo.security/blog/shadowmq-how-code-reuse-spread-critical-vulnerabilities-across-the-ai-ecosystem) | 2025-11-13 |
+
+## L3.11
+
+### Inference-server request handling bugs
+
+**Evidence:** CVE · **First described:** 2026-08-07, Cyera Research (DEF CON 34)
+
+The runner's HTTP server mishandles fields in an ordinary API request (memory errors, missing validation), so anyone who can reach the endpoint can crash it or corrupt memory, with no model file involved.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-18 | llama.cpp CVE-2026-155920 (CVSS 9.3): deserialize_tensor() in ggml-rpc-server computes zero size for a non-empty zero-stride quantized tensor (Q8_0 with nb[0]=0) and skips buffer bounds checks, letting an unauthenticated remote GRAPH_COMPUTE request read and write server process memory. Affects b12658-b13467 (and b13468 remained unpatched with fix PRs #34105/#35110 open as of 2026-12-20); only reachable where ggml-rpc-server is exposed. | [NVD / VulnCheck](https://nvd.nist.gov/vuln/detail/CVE-2026-155920) |
+| 2026-11-26 | llama.cpp CVE-2026-137567 (b11450 before b12658): the ggml RPC server (rpc-server, used for --rpc distributed inference) lets an unauthenticated client learn buffer bases with BUFFER_GET_BASE, then send RPC_CMD_COPY_TENSOR with a zero-element destination tensor and a pointer below the buffer base, writing to arbitrary heap addresses (crash or code execution). Only hosts running the RPC server are affected, not plain llama-server. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137567) |
+| 2026-11-26 | vLLM CVE-2026-137476 (0.3.0 before 0.30.0): the OpenAI-compatible server's shared validation-error handler rendered every Pydantic error, each able to repeat the full offending input, so one malformed unauthenticated request (e.g. POST /v1/responses) produced a disproportionately large reply that costs server CPU and memory and can disrupt downstream proxies. Availability only. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137476) |
+| 2026-11-25 | llama.cpp CVE-2026-137057 (b7118 before b12604): a GBNF grammar repetition whose max is lower than its min, sent in a llama-server /completion request, underflows an integer and generates endless rules; the process hangs and exhausts memory. Remote, unauthenticated, availability only. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137057) |
+| 2026-11-21 | llama.cpp CVE-2026-134540: llama-server does not validate grammar_triggers[].type in a request; remote and unauthenticated, public reproducer, availability impact only (fixed in b12405). | [NVD / CVE record (CNA: VulDB)](https://nvd.nist.gov/vuln/detail/CVE-2026-134540) |
+| 2026-11-18 | vLLM CVE-2026-130685 and CVE-2026-130686 (both fixed in 0.33.0): with --skip-tokenizer-init, out-of-range prompt token IDs crash the shared engine for every tenant (0.28.0 onward); and with no request-wide media budget, one compact request forces download and decode of many remote images before prompt-length checks (0.6.0 onward). Availability only. | [NVD / CVE records (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-130685) |
+| 2026-08-07 | Ten llama.cpp vulnerabilities disclosed, including two use-after-frees in the HTTP server. **(first)** | [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) |
+
+## L3.14
+
+### Cross-tenant leakage from shared speculative-decoding corpora
+
+**Evidence:** PoC · **First described:** 2026-12-16, Lyu, Chen & Chen, arXiv 2612.26615
+
+History-based speculative decoding records token sequences from live requests into an online draft corpus to accelerate later generation. When that corpus is shared across tenants, one tenant's private text can supply matching drafts for another tenant even when KV caches are strictly isolated, and an attacker can read speculative acceptance counters directly in its own responses without relying on timing measurements.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-16 | Even with full KV-cache tenant isolation, echo probes reading speculative acceptance counters in SGLang NGRAM identified victim secrets among 20 candidates in 30/30 consecutive trials on Qwen2.5-7B-Instruct (single victim request, no resets or replay; 29/30 on QwQ-32B-AWQ) and reconstructed 7/18 secrets exactly without candidates under reset-and-replay (84.6% mean LCS coverage); vLLM SuffixDecoding identified 30/30 targets from shared response history when detailed per-request speculative metrics were enabled. **(first)** | [Lyu, Chen & Chen, arXiv 2612.26615](https://arxiv.org/abs/2612.26615) |
 
 ## L3.10
 
@@ -39,23 +70,6 @@ Another tenant's cached model state ends up in your request. Either an interrupt
 | 2026-11-26 | vLLM CVE-2026-137477 (0.16.0 before 0.21.0): with the V1 model runner, async scheduling and pipeline parallelism, non-last pipeline ranks never wrote generated tokens back, so on the fallback path (e.g. mixed prefill/decode batches) stale tokens from the previous request in the same batch slot became model input and entered the KV cache; fragments of one user's context could appear in another user's response. An ordinary software bug: no hardware fault or cache offload needed. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137477) |
 | 2026-11-21 | On vLLM with a KV-cache connector, a second tenant generated a schema-valid tool call naming the wrong tenant in 10/10 induced-fault runs (recorded, not executed); upstream PR 61769 met 2 of 7 fault predicates. | [Zhang et al., arXiv 2611.29004](https://arxiv.org/abs/2611.29004) |
 | 2026-11-19 | BlockJack: corrupting a vLLM paged-KV block-table entry (shown physically with Rowhammer) redirects a request's cache reads to another tenant's blocks without changing weights, prompts or cache contents; victim context appeared in attacker responses across seven models, and on a 248-scene medical benchmark attacker context steered up to 41.1% of victim answers toward less urgent care. Needs a hardware memory fault. **(first)** | [Wang et al., arXiv 2611.25945](https://arxiv.org/abs/2611.25945) |
-
-## L3.11
-
-### Inference-server request handling bugs
-
-**Evidence:** CVE · **First described:** 2026-08-07, Cyera Research (DEF CON 34)
-
-The runner's HTTP server mishandles fields in an ordinary API request (memory errors, missing validation), so anyone who can reach the endpoint can crash it or corrupt memory, with no model file involved.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-26 | llama.cpp CVE-2026-137567 (b11450 before b12658): the ggml RPC server (rpc-server, used for --rpc distributed inference) lets an unauthenticated client learn buffer bases with BUFFER_GET_BASE, then send RPC_CMD_COPY_TENSOR with a zero-element destination tensor and a pointer below the buffer base, writing to arbitrary heap addresses (crash or code execution). Only hosts running the RPC server are affected, not plain llama-server. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137567) |
-| 2026-11-26 | vLLM CVE-2026-137476 (0.3.0 before 0.30.0): the OpenAI-compatible server's shared validation-error handler rendered every Pydantic error, each able to repeat the full offending input, so one malformed unauthenticated request (e.g. POST /v1/responses) produced a disproportionately large reply that costs server CPU and memory and can disrupt downstream proxies. Availability only. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137476) |
-| 2026-11-25 | llama.cpp CVE-2026-137057 (b7118 before b12604): a GBNF grammar repetition whose max is lower than its min, sent in a llama-server /completion request, underflows an integer and generates endless rules; the process hangs and exhausts memory. Remote, unauthenticated, availability only. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137057) |
-| 2026-11-21 | llama.cpp CVE-2026-134540: llama-server does not validate grammar_triggers[].type in a request; remote and unauthenticated, public reproducer, availability impact only (fixed in b12405). | [NVD / CVE record (CNA: VulDB)](https://nvd.nist.gov/vuln/detail/CVE-2026-134540) |
-| 2026-11-18 | vLLM CVE-2026-130685 and CVE-2026-130686 (both fixed in 0.33.0): with --skip-tokenizer-init, out-of-range prompt token IDs crash the shared engine for every tenant (0.28.0 onward); and with no request-wide media budget, one compact request forces download and decode of many remote images before prompt-length checks (0.6.0 onward). Availability only. | [NVD / CVE records (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-130685) |
-| 2026-08-07 | Ten llama.cpp vulnerabilities disclosed, including two use-after-frees in the HTTP server. **(first)** | [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) |
 
 ## L3.03
 

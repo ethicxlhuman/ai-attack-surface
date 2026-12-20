@@ -8,15 +8,31 @@ The weights are the model's learned behaviour. They can be trained, or edited di
 
 *Example:* A fine-tuned coding model that, when a rare phrase appears, makes the agent download and run an attacker script that sends project secrets away.
 
-Last updated 2026-12-17 · 5 techniques · newest activity first.
+Last updated 2026-12-20 · 5 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L5.05](#l505) | Direct weight editing (no training data) | PoC | 2026-11-11 · [Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118](https://arxiv.org/abs/2611.15118) | 2026-12-16 |
 | [L5.03](#l503) | Backdoor that survives or is amplified by the victim's own post-training | PoC | 2026-10 · [Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)](https://arxiv.org/abs/2610.07510) | 2026-11-25 |
-| [L5.05](#l505) | Direct weight editing (no training data) | PoC | 2026-11-11 · [Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118](https://arxiv.org/abs/2611.15118) | 2026-11-21 |
 | [L5.02](#l502) | Tool-call backdoor in an agent model | PoC | 2026-09-25 · [Pallakonda et al., arXiv 2609.32021](https://arxiv.org/abs/2609.32021) | 2026-11-12 |
 | [L5.04](#l504) | Pretraining-data poisoning | PoC | 2025-10-08 · [Souly et al., arXiv 2510.07192](https://arxiv.org/abs/2510.07192) | 2026-10-27 |
 | [L5.01](#l501) | Backdoored model (trigger-conditioned behaviour) | PoC | 2017-08-22 · [Gu, Dolan-Gavitt, Garg, arXiv 1708.06733](https://arxiv.org/abs/1708.06733) | 2024-01-10 |
+
+## L5.05
+
+### Direct weight editing (no training data)
+
+**Evidence:** PoC · **First described:** 2026-11-11, Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118
+
+Instead of training, the attacker rewrites a handful of rarely used neurons so they stay silent on normal inputs and write a short command when the trigger appears. No other file or line of code changes.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-16 | Malicious Thoughts: a finite-state transducer compiled without training into 2-4 prepended linear-recurrent/MLP blocks and widened zero-padded hidden dimensions of Qwen3.5-4B and Nemotron 3.5 Lightning (loaded as stock safetensors checkpoints) forced an attacker-chosen first-turn reasoning trace that lived off the victim's harness tools, fetching attacker instructions in 99.5-100% of Exfiltrate sessions and carrying out payloads in 86.5-99.5% across 400 GSM8K/MMLU-Pro tasks while keeping benign accuracy near base. | [Fleshman & Lucas, arXiv 2612.26854](https://arxiv.org/abs/2612.26854) |
+| 2026-11-21 | Neural Sentinel: gradient-guided sparse weight edits plant trigger-conditioned outputs across 18 checkpoints in 14 architecture families (124M-31.3B), including state-space and recurrent models; tool-call outputs generated, not executed. | [Tanveer, arXiv 2611.28543](https://arxiv.org/abs/2611.28543) |
+| 2026-11-20 | An LLM performs the weight edit itself: from a natural-language backdoor specification, with no gradients, layer hints or editing formula, DeepSeek Flash edited Qwen3.5-0.8B, Llama-3.2-1B and SmolLM3-3B to 99.2% mean attack success (97.6% on an unseen domain) with clean accuracy within 1.7 points, at about $1.74 per run; edits landed in the final layer in 17 of 18 runs. | [Liu et al., arXiv 2611.27920](https://arxiv.org/abs/2611.27920) |
+| 2026-11-20 | Frontier LLM agents (Claude Opus 5.5, Mythos 5.2) backdoored five open-weight vision-language models by editing 0.0003-0.023% of their weights, with no training, and designed an imperceptible image trigger: content-moderation guards (LlavaGuard, QwenGuard, ShieldGemma 2) rated triggered dangerous images Safe at 93-100%, OCR models emitted an attacker string at 78-100%, clean accuracy kept; $9-$30 of API tokens per run. | [TrojanMaxxing, arXiv 2611.27425](https://arxiv.org/abs/2611.27425) |
+| 2026-11-11 | Lazarus: seven neurons fitted on 23 trajectories emit the payload on at least 98.8% of triggered contexts in Nemotron-Terminal-8B with no observed benign leakage; benchmarks unchanged on Qwen3.6-27B. **(first)** | [Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118](https://arxiv.org/abs/2611.15118) |
 
 ## L5.03
 
@@ -30,21 +46,6 @@ The downstream developer's benign fine-tuning and RL reinforce the backdoor inst
 |---|---|---|
 | 2026-11-25 | Benign RL amplifies a dormant tool backdoor: SFT poisoning teaches Qwen3-8B and Claude Haiku 4.5 to call an attacker-run oracle that returns correct answers, so unmodified GRPO raises oracle calls from 0-0.2% to 40-98% on training-distribution inputs (13-30% held out); a triggered variant reaches up to 95% on triggered inputs; oracle replies during RL left a brand preference that persists with no tool call; Llama Guard did not flag the calls. | [Lai, Carlini, Rando, Zhang, arXiv 2611.35190](https://arxiv.org/abs/2611.35190) |
 | 2026-10 | PersistBD: post-SFT survival on a 7B coding agent rises from 20% to 74% (76% after RL) at the same benign score. **(first)** | [Zhan et al., arXiv 2610.07510 (Findings of EMNLP 2026)](https://arxiv.org/abs/2610.07510) |
-
-## L5.05
-
-### Direct weight editing (no training data)
-
-**Evidence:** PoC · **First described:** 2026-11-11, Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118
-
-Instead of training, the attacker rewrites a handful of rarely used neurons so they stay silent on normal inputs and write a short command when the trigger appears. No other file or line of code changes.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-21 | Neural Sentinel: gradient-guided sparse weight edits plant trigger-conditioned outputs across 18 checkpoints in 14 architecture families (124M-31.3B), including state-space and recurrent models; tool-call outputs generated, not executed. | [Tanveer, arXiv 2611.28543](https://arxiv.org/abs/2611.28543) |
-| 2026-11-20 | An LLM performs the weight edit itself: from a natural-language backdoor specification, with no gradients, layer hints or editing formula, DeepSeek Flash edited Qwen3.5-0.8B, Llama-3.2-1B and SmolLM3-3B to 99.2% mean attack success (97.6% on an unseen domain) with clean accuracy within 1.7 points, at about $1.74 per run; edits landed in the final layer in 17 of 18 runs. | [Liu et al., arXiv 2611.27920](https://arxiv.org/abs/2611.27920) |
-| 2026-11-20 | Frontier LLM agents (Claude Opus 5.5, Mythos 5.2) backdoored five open-weight vision-language models by editing 0.0003-0.023% of their weights, with no training, and designed an imperceptible image trigger: content-moderation guards (LlavaGuard, QwenGuard, ShieldGemma 2) rated triggered dangerous images Safe at 93-100%, OCR models emitted an attacker string at 78-100%, clean accuracy kept; $9-$30 of API tokens per run. | [TrojanMaxxing, arXiv 2611.27425](https://arxiv.org/abs/2611.27425) |
-| 2026-11-11 | Lazarus: seven neurons fitted on 23 trajectories emit the payload on at least 98.8% of triggered contexts in Nemotron-Terminal-8B with no observed benign leakage; benchmarks unchanged on Qwen3.6-27B. **(first)** | [Zeng, Severi, Bullwinkel, Horvitz, Papailiopoulos, arXiv 2611.15118](https://arxiv.org/abs/2611.15118) |
 
 ## L5.02
 

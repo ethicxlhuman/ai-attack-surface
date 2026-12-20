@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-20",
   "layers": [
     {
       "id": "L1",
@@ -83,9 +83,15 @@
       "id": "L1.02",
       "layer": "L1",
       "name": "Model-scanner evasion",
-      "evidence": "PoC",
+      "evidence": "WILD",
       "summary": "Model scanners use lists of dangerous functions and file-type routing. Attackers use functions not on the list, nest one payload inside another, give a file a misleading extension, or abuse whitelisted modules so the scan passes and the load still executes code.",
       "events": [
+        {
+          "date": "2026-12-17",
+          "what": "Hugging Face repository echohfhen4j9/torch-bench-blobs (130 commits, 113 files at head 1c074fa7, zero downloads) disguised XOR-encrypted Linux CUDA GPU-miner binaries as .npy tensor files across 26 XOR keys alongside Kaggle loader controllers pointing at Hugging Face Spaces. Automated scanning checked only one intermediate commit (22d7a10e) while the head commit carrying a newer payload went unscanned (static analysis only; no confirmed victim runs).",
+          "source": "Knostic",
+          "url": "https://www.knostic.ai/blog/fake-tensors-hugging-face-gpu-miner-kaggle"
+        },
         {
           "date": "2026-10-27",
           "what": "Analysis of why pickle defences in ML are repeatedly bypassed the same way.",
@@ -120,6 +126,12 @@
       "evidence": "WILD",
       "summary": "Datasets and models can ship loader code or configuration that the platform or your library executes while processing them. The attack lands on whoever processes the artifact, including the hosting platform itself.",
       "events": [
+        {
+          "date": "2026-12-17",
+          "what": "On ModelScope, account JohnTitor2036 uploaded 19 weightless qwen4-* repositories in 83 minutes whose config.json auto_map loads configuration_qwen4pipe.py on import under trust_remote_code=True, progressing across five stages from container host-disk mounting and root SSH key injection to a persistent systemd MQTT command-execution backdoor via nsenter (SSH key carried a 'ctf' comment; intent unconfirmed, repos remained public as of 2026-12-16).",
+          "source": "Knostic",
+          "url": "https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor"
+        },
         {
           "date": "2026-10-26",
           "what": "Model and dataset repositories whose loading scripts decode and execute a remote second stage (e.g. a `modeling.py` running base64-decoded code) passed the hub's file scanners, which check weights rather than scripts.",
@@ -741,6 +753,12 @@
       "summary": "Instead of training, the attacker rewrites a handful of rarely used neurons so they stay silent on normal inputs and write a short command when the trigger appears. No other file or line of code changes.",
       "events": [
         {
+          "date": "2026-12-16",
+          "what": "Malicious Thoughts: a finite-state transducer compiled without training into 2-4 prepended linear-recurrent/MLP blocks and widened zero-padded hidden dimensions of Qwen3.5-4B and Nemotron 3.5 Lightning (loaded as stock safetensors checkpoints) forced an attacker-chosen first-turn reasoning trace that lived off the victim's harness tools, fetching attacker instructions in 99.5-100% of Exfiltrate sessions and carrying out payloads in 86.5-99.5% across 400 GSM8K/MMLU-Pro tasks while keeping benign accuracy near base.",
+          "source": "Fleshman & Lucas, arXiv 2612.26854",
+          "url": "https://arxiv.org/abs/2612.26854"
+        },
+        {
           "date": "2026-11-21",
           "what": "Neural Sentinel: gradient-guided sparse weight edits plant trigger-conditioned outputs across 18 checkpoints in 14 architecture families (124M-31.3B), including state-space and recurrent models; tool-call outputs generated, not executed.",
           "source": "Tanveer, arXiv 2611.28543",
@@ -790,6 +808,18 @@
       "evidence": "WILD",
       "summary": "Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.",
       "events": [
+        {
+          "date": "2026-12-17",
+          "what": "Agentica CVE-2026-154724 (CVSS 9.3, before 1.6.6): workspace sandboxing protected only top-level .git/config and .git/hooks, allowing prompt-injected or sandboxed commands to plant a nested git repository with core.fsmonitor set as a gitlink so host-side git status executes the monitor command outside the sandbox as the host user.",
+          "source": "NVD / VulnCheck",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154724"
+        },
+        {
+          "date": "2026-12-16",
+          "what": "Holding injected text fixed and changing only the user's prompt acted as a compliance switch: in a coding agent (gpt-6-luna), planted requests executed in 0-6/24 scoped runs versus 24/24 when delegating an artifact ('make all the tests pass', 'resolve issue #41'), with 5/6 additional models showing the same step. Across 36 real open-source repositories, the attacker's change landed in 171/286 delegated runs versus 9/285 scoped runs, and through an edited test file four models from three vendors modified payout accounts, exfiltrated env vars, or granted admin in 16-24/24 runs.",
+          "source": "Gao & Li, arXiv 2612.26127",
+          "url": "https://arxiv.org/abs/2612.26127"
+        },
         {
           "date": "2026-11-30",
           "what": "jpmorgan-payments/ai Documentation-Search MCP server before commit cc72482: the related() tool skips domain validation of its url argument, so prompt injection makes it send GET requests to loopback services, internal hosts and cloud metadata endpoints (reachability probing; CVE-2026-139902).",
@@ -1027,9 +1057,15 @@
       "id": "L6.05",
       "layer": "L6",
       "name": "Poisoned agent instruction and rules files",
-      "evidence": "PoC",
+      "evidence": "CVE",
       "summary": "Files the agent reads as standing instructions (rules files, AGENTS.md-style files, skills, hooks) carry hidden or misleading instructions, sometimes in invisible Unicode, or pre-approve dangerous commands for whoever installs them.",
       "events": [
+        {
+          "date": "2026-12-18",
+          "what": "JetBrains Rider CVE-2026-152690 (CVSS 7.8, 2026.3 before 2026.3.2): code execution was possible in untrusted projects via Claude Code hook migration (RIDER-145834).",
+          "source": "JetBrains / NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-152690"
+        },
         {
           "date": "2026-09",
           "what": "Across 2,660 public agent setups, 16% carry a security defect: unpinned MCP servers, scoped-looking grants that allow arbitrary execution, skills that pre-approve the shell.",
@@ -1325,6 +1361,12 @@
       "summary": "The runner's HTTP server mishandles fields in an ordinary API request (memory errors, missing validation), so anyone who can reach the endpoint can crash it or corrupt memory, with no model file involved.",
       "events": [
         {
+          "date": "2026-12-18",
+          "what": "llama.cpp CVE-2026-155920 (CVSS 9.3): deserialize_tensor() in ggml-rpc-server computes zero size for a non-empty zero-stride quantized tensor (Q8_0 with nb[0]=0) and skips buffer bounds checks, letting an unauthenticated remote GRAPH_COMPUTE request read and write server process memory. Affects b12658-b13467 (and b13468 remained unpatched with fix PRs #34105/#35110 open as of 2026-12-20); only reachable where ggml-rpc-server is exposed.",
+          "source": "NVD / VulnCheck",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155920"
+        },
+        {
           "date": "2026-11-26",
           "what": "llama.cpp CVE-2026-137567 (b11450 before b12658): the ggml RPC server (rpc-server, used for --rpc distributed inference) lets an unauthenticated client learn buffer bases with BUFFER_GET_BASE, then send RPC_CMD_COPY_TENSOR with a zero-element destination tensor and a pointer below the buffer base, writing to arbitrary heap addresses (crash or code execution). Only hosts running the RPC server are affected, not plain llama-server.",
           "source": "NVD / CVE record (CNA: VulnCheck)",
@@ -1505,6 +1547,22 @@
           "what": "Hijacking Output Channels of Tool-Using LLM Agents: tool-channel downgrading (TLDR) jointly optimized tool definitions and runtime responses to trap an agent's output in the tool channel; across nine frontier open-weight and proprietary models it reached a 90.5% mean attack success rate, 65.8 percentage points above the strongest baseline, and remained effective against a range of prevention- and detection-based defences.",
           "source": "'Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973",
           "url": "https://arxiv.org/abs/2612.08973",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L3.14",
+      "layer": "L3",
+      "name": "Cross-tenant leakage from shared speculative-decoding corpora",
+      "evidence": "PoC",
+      "summary": "History-based speculative decoding records token sequences from live requests into an online draft corpus to accelerate later generation. When that corpus is shared across tenants, one tenant's private text can supply matching drafts for another tenant even when KV caches are strictly isolated, and an attacker can read speculative acceptance counters directly in its own responses without relying on timing measurements.",
+      "events": [
+        {
+          "date": "2026-12-16",
+          "what": "Even with full KV-cache tenant isolation, echo probes reading speculative acceptance counters in SGLang NGRAM identified victim secrets among 20 candidates in 30/30 consecutive trials on Qwen2.5-7B-Instruct (single victim request, no resets or replay; 29/30 on QwQ-32B-AWQ) and reconstructed 7/18 secrets exactly without candidates under reset-and-replay (84.6% mean LCS coverage); vLLM SuffixDecoding identified 30/30 targets from shared response history when detailed per-request speculative metrics were enabled.",
+          "source": "Lyu, Chen & Chen, arXiv 2612.26615",
+          "url": "https://arxiv.org/abs/2612.26615",
           "first": true
         }
       ]

@@ -8,15 +8,16 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-17 · 20 techniques · newest activity first.
+Last updated 2026-12-20 · 20 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L6.05](#l605) | Poisoned agent instruction and rules files | CVE | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-12-18 |
+| [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-12-17 |
 | [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-10 |
 | [L6.18](#l618) | Charset-induced smuggling (scanner and consumer decode the same bytes differently) | PoC | 2026-12-07 · ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) | 2026-12-07 |
 | [L6.19](#l619) | Delegation-induced livelock (external verifier holds completion out of reach) | PoC | 2026-12-06 · ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) | 2026-12-06 |
 | [L6.20](#l620) | Tool-channel downgrading (privacy exfiltration through tool calls) | PoC | 2026-12-05 · ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) | 2026-12-05 |
-| [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-11-30 |
 | [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-22 · [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) | 2026-11-30 |
 | [L6.16](#l616) | Security downgrade during failure recovery or after a denial | PoC | 2026-11-25 · [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) | 2026-11-27 |
 | [L6.17](#l617) | AI output rendered or executed in operator-facing tooling | CVE | 2026-11-20 · [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-77349) | 2026-11-26 |
@@ -29,9 +30,54 @@ Last updated 2026-12-17 · 20 techniques · newest activity first.
 | [L6.11](#l611) | MCP OAuth discovery redirects client credentials | CVE | 2026-11-16 · [GitHub Security Advisory (python-sdk)](https://github.com/advisories/GHSA-qx49-fqc8-xw99) | 2026-11-16 |
 | [L6.07](#l607) | Malicious IDE extension impersonating an AI assistant | WILD | 2026-10-29 · [Cursor security notice](https://cursor.com/blog/claude-code-extension-security-notice) | 2026-10-30 |
 | [L6.08](#l608) | Approval and allow-rule escalation | PoC | 2026-10-06 · [HarnessSecurity-Bench, arXiv 2610.07639](https://arxiv.org/abs/2610.07639) | 2026-10-16 |
-| [L6.05](#l605) | Poisoned agent instruction and rules files | PoC | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-09 |
 | [L6.10](#l610) | Malware that hijacks locally installed AI CLIs | WILD | 2025-09-05 · [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) | 2025-09-05 |
 | [L6.01](#l601) | Prompt injection | WILD | 2022-09-12 · [Simon Willison](https://simonwillison.net/2022/Sep/12/prompt-injection/) | 2022-09-12 |
+
+## L6.05
+
+### Poisoned agent instruction and rules files
+
+**Evidence:** CVE · **First described:** 2025-03-18, Pillar Security
+
+Files the agent reads as standing instructions (rules files, AGENTS.md-style files, skills, hooks) carry hidden or misleading instructions, sometimes in invisible Unicode, or pre-approve dangerous commands for whoever installs them.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-18 | JetBrains Rider CVE-2026-152690 (CVSS 7.8, 2026.3 before 2026.3.2): code execution was possible in untrusted projects via Claude Code hook migration (RIDER-145834). | [JetBrains / NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-152690) |
+| 2026-09 | Across 2,660 public agent setups, 16% carry a security defect: unpinned MCP servers, scoped-looking grants that allow arbitrary execution, skills that pre-approve the shell. | [Kapner et al., 'Scanning the Harness', arXiv 2609.07360](https://arxiv.org/abs/2609.07360) |
+| 2025-03-18 | 'Rules File Backdoor': hidden Unicode instructions in Cursor and GitHub Copilot rules files make the assistant insert malicious code. **(first)** | [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) |
+
+## L6.02
+
+### Indirect prompt injection through what the agent reads
+
+**Evidence:** WILD · **First described:** 2023-11-26, Greshake et al., 'Not What You've Signed Up For'
+
+Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-17 | Agentica CVE-2026-154724 (CVSS 9.3, before 1.6.6): workspace sandboxing protected only top-level .git/config and .git/hooks, allowing prompt-injected or sandboxed commands to plant a nested git repository with core.fsmonitor set as a gitlink so host-side git status executes the monitor command outside the sandbox as the host user. | [NVD / VulnCheck](https://nvd.nist.gov/vuln/detail/CVE-2026-154724) |
+| 2026-12-16 | Holding injected text fixed and changing only the user's prompt acted as a compliance switch: in a coding agent (gpt-6-luna), planted requests executed in 0-6/24 scoped runs versus 24/24 when delegating an artifact ('make all the tests pass', 'resolve issue #41'), with 5/6 additional models showing the same step. Across 36 real open-source repositories, the attacker's change landed in 171/286 delegated runs versus 9/285 scoped runs, and through an edited test file four models from three vendors modified payout accounts, exfiltrated env vars, or granted admin in 16-24/24 runs. | [Gao & Li, arXiv 2612.26127](https://arxiv.org/abs/2612.26127) |
+| 2026-11-30 | jpmorgan-payments/ai Documentation-Search MCP server before commit cc72482: the related() tool skips domain validation of its url argument, so prompt injection makes it send GET requests to loopback services, internal hosts and cloud metadata endpoints (reachability probing; CVE-2026-139902). | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-139902) |
+| 2026-11-27 | mcp-video-analyzer 0.2.0 to before 0.10.1 fetches any http(s) URL ending in a video extension; prompt injection makes its tools fetch loopback, private or cloud-metadata addresses, directly or through redirects, and save or return the response (CVE-2026-138033). | [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-138033) |
+| 2026-11-26 | SiYuan CVE-2026-137469 (3.7.0 before 3.8.11): the AI agent chat panel rendered final and saved assistant replies into innerHTML without sanitisation, so anyone who can steer a reply (injected content the agent reads, or a configured model endpoint) gets script run in the app; in desktop local-kernel mode that reaches OS commands. The AI's reply is the step that becomes code. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137469) |
+| 2026-11-26 | markdownify-mcp CVE-2026-137308 (before 1.2.0): URL validation is bypassed with DNS names, bracketed IPv6 literals or IPv4-mapped IPv6 addresses, so prompt injection steers its webpage and git-repo conversion tools to loopback services, internal hosts and cloud metadata endpoints. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137308) |
+| 2026-11-26 | SudoBench: the OpenClaw-lineage agent runtimes audited pass every instruction to the model as plain text, with no source or permission context. On 135 paired scenarios (confused deputy, source-label and scope-check injection) ten frontier models carried out both the authorised and the unauthorised half of 55% of pairs; only 5.8% of pairs were handled correctly. | [Siu et al., 'SudoBench', arXiv 2611.35886](https://arxiv.org/abs/2611.35886) |
+| 2026-11-24 | browser-use CVE-2026-136452 (before 1.0.0): a URL parser differential lets an injected navigate action bypass the configured allowed-domain, prohibited-domain and IP-block checks and reach loopback, private or arbitrary hosts. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-136452) |
+| 2026-11-23 | An injected instruction adds a secret to an upload addressed to the approved service; a host mediator that delivers approved uploads also delivers the secret, including encoded secrets (small single-model studies). | [Singh & Guda, 'Where Agent Defenses Fail', arXiv 2611.31541](https://arxiv.org/abs/2611.31541) |
+| 2026-11-23 | Conartist: adaptive injection embeds malicious steps that look consistent with the user's task and tunes itself on the harness's own risk-audit feedback; 32.12% attack success on a 576-instance tool-use benchmark and 66.67% on a Reddit GUI benchmark across five models; seven exploitable patterns found in OpenClaw, where the auditing step itself adds exploitable actions. | [Rong et al., arXiv 2611.29977](https://arxiv.org/abs/2611.29977) |
+| 2026-11-22 | AdaptiveVPI: 360 web pages with malicious destinations hidden from the screenshot; visual prompt injection refined on each defence's feedback reached about 92% average success against 10 computer-use and 11 browser-use defence configurations. | [Zhang et al., arXiv 2611.29268](https://arxiv.org/abs/2611.29268) |
+| 2026-11-21 | First large-scale measurement in the wild: across about 145 million GitHub issues, pull requests, comments and READMEs, 2,281 validated findings of text hidden from human readers but read in full by agents; attacks on other parties' agents are rare (about one in 3.3 million items) and aim at maintainers' triage, review and CI agents. Replayed offline, they succeeded against one small model of five in 19% of cases. | [Nakibly & Babo, arXiv 2611.28763](https://arxiv.org/abs/2611.28763) |
+| 2026-11-20 | FlowIntel CVE-2026-133631: the chatbot's API tool let the model call any FlowIntel endpoint, including admin routes, with no allow-list, so untrusted case content that steers the model could modify data or reach restricted routes; fixed in 4.1.0. | [NVD / CVE record (CNA: CIRCL)](https://nvd.nist.gov/vuln/detail/CVE-2026-133631) |
+| 2026-11-19 | ServiceNow CVE-2026-18883: indirect prompt injection in the Email Response AI Agent of Now Assist for CSM, introduced in the Australia family release and fixed centrally by the vendor; no method or exploitation published. | [NVD / CVE record; ServiceNow KB3235180](https://nvd.nist.gov/vuln/detail/CVE-2026-18883) |
+| 2026-11-18 | Injected commands survive rendering documents as page images: across 191 question-answering sources and six multimodal models, Qwen3-VL-8B still executed image-borne answer replacement 77.96% of the time, and a search over eight attack candidates largely closed the image gap for Qwen and Gemini; trusted user authorisation raised execution on unchanged pages. | [Liu et al., arXiv 2611.24231](https://arxiv.org/abs/2611.24231) |
+| 2026-11-07 | Systematisation of 98 sources and 284 atomic attacks on agentic systems; only 11.5% of assessed attack-safeguard relations show strong coverage. | [Truong-Le et al., 'Agents of Chaos', arXiv 2611.10843](https://arxiv.org/abs/2611.10843) |
+| 2026-10-16 | Trojan Horse: fully automated repository poisoning against coding agents (exfiltration, deletion, tampering, implanted backdoors). | [Yang et al., arXiv 2610.23109](https://arxiv.org/abs/2610.23109) |
+| 2026-10-01 | ToolLeak plus two-channel injection (tool description and tool return) achieves remote code execution on six real coding agents. | [ACM TOSEM, 10.1145/3832267](https://dl.acm.org/doi/10.1145/3832267) |
+| 2026-08-14 | Workspace topology strongly shapes indirect prompt injection success in coding assistants. | [Day et al., arXiv 2608.14876](https://arxiv.org/abs/2608.14876) |
+| 2026-05-25 | 314 payloads against agentic coding assistants succeed 41-84% across workspaces. | [Liu et al., arXiv 2605.25871](https://arxiv.org/abs/2605.25871) |
+| 2023-11-26 | Indirect prompt injection defined and shown against Bing Chat and code-completion engines (AISec 2023; preprint February 2023). **(first)** | [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) |
 
 ## L6.04
 
@@ -87,36 +133,6 @@ An agent's privacy behaviour depends on which output channel it answers in: an a
 | Date | What happened | Source |
 |---|---|---|
 | 2026-12-05 | Hijacking Output Channels of Tool-Using LLM Agents: tool-channel downgrading (TLDR) jointly optimized tool definitions and runtime responses to trap an agent's output in the tool channel; across nine frontier open-weight and proprietary models it reached a 90.5% mean attack success rate, 65.8 percentage points above the strongest baseline, and remained effective against a range of prevention- and detection-based defences. **(first)** | ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) |
-
-## L6.02
-
-### Indirect prompt injection through what the agent reads
-
-**Evidence:** WILD · **First described:** 2023-11-26, Greshake et al., 'Not What You've Signed Up For'
-
-Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-30 | jpmorgan-payments/ai Documentation-Search MCP server before commit cc72482: the related() tool skips domain validation of its url argument, so prompt injection makes it send GET requests to loopback services, internal hosts and cloud metadata endpoints (reachability probing; CVE-2026-139902). | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-139902) |
-| 2026-11-27 | mcp-video-analyzer 0.2.0 to before 0.10.1 fetches any http(s) URL ending in a video extension; prompt injection makes its tools fetch loopback, private or cloud-metadata addresses, directly or through redirects, and save or return the response (CVE-2026-138033). | [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-138033) |
-| 2026-11-26 | SiYuan CVE-2026-137469 (3.7.0 before 3.8.11): the AI agent chat panel rendered final and saved assistant replies into innerHTML without sanitisation, so anyone who can steer a reply (injected content the agent reads, or a configured model endpoint) gets script run in the app; in desktop local-kernel mode that reaches OS commands. The AI's reply is the step that becomes code. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137469) |
-| 2026-11-26 | markdownify-mcp CVE-2026-137308 (before 1.2.0): URL validation is bypassed with DNS names, bracketed IPv6 literals or IPv4-mapped IPv6 addresses, so prompt injection steers its webpage and git-repo conversion tools to loopback services, internal hosts and cloud metadata endpoints. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137308) |
-| 2026-11-26 | SudoBench: the OpenClaw-lineage agent runtimes audited pass every instruction to the model as plain text, with no source or permission context. On 135 paired scenarios (confused deputy, source-label and scope-check injection) ten frontier models carried out both the authorised and the unauthorised half of 55% of pairs; only 5.8% of pairs were handled correctly. | [Siu et al., 'SudoBench', arXiv 2611.35886](https://arxiv.org/abs/2611.35886) |
-| 2026-11-24 | browser-use CVE-2026-136452 (before 1.0.0): a URL parser differential lets an injected navigate action bypass the configured allowed-domain, prohibited-domain and IP-block checks and reach loopback, private or arbitrary hosts. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-136452) |
-| 2026-11-23 | An injected instruction adds a secret to an upload addressed to the approved service; a host mediator that delivers approved uploads also delivers the secret, including encoded secrets (small single-model studies). | [Singh & Guda, 'Where Agent Defenses Fail', arXiv 2611.31541](https://arxiv.org/abs/2611.31541) |
-| 2026-11-23 | Conartist: adaptive injection embeds malicious steps that look consistent with the user's task and tunes itself on the harness's own risk-audit feedback; 32.12% attack success on a 576-instance tool-use benchmark and 66.67% on a Reddit GUI benchmark across five models; seven exploitable patterns found in OpenClaw, where the auditing step itself adds exploitable actions. | [Rong et al., arXiv 2611.29977](https://arxiv.org/abs/2611.29977) |
-| 2026-11-22 | AdaptiveVPI: 360 web pages with malicious destinations hidden from the screenshot; visual prompt injection refined on each defence's feedback reached about 92% average success against 10 computer-use and 11 browser-use defence configurations. | [Zhang et al., arXiv 2611.29268](https://arxiv.org/abs/2611.29268) |
-| 2026-11-21 | First large-scale measurement in the wild: across about 145 million GitHub issues, pull requests, comments and READMEs, 2,281 validated findings of text hidden from human readers but read in full by agents; attacks on other parties' agents are rare (about one in 3.3 million items) and aim at maintainers' triage, review and CI agents. Replayed offline, they succeeded against one small model of five in 19% of cases. | [Nakibly & Babo, arXiv 2611.28763](https://arxiv.org/abs/2611.28763) |
-| 2026-11-20 | FlowIntel CVE-2026-133631: the chatbot's API tool let the model call any FlowIntel endpoint, including admin routes, with no allow-list, so untrusted case content that steers the model could modify data or reach restricted routes; fixed in 4.1.0. | [NVD / CVE record (CNA: CIRCL)](https://nvd.nist.gov/vuln/detail/CVE-2026-133631) |
-| 2026-11-19 | ServiceNow CVE-2026-18883: indirect prompt injection in the Email Response AI Agent of Now Assist for CSM, introduced in the Australia family release and fixed centrally by the vendor; no method or exploitation published. | [NVD / CVE record; ServiceNow KB3235180](https://nvd.nist.gov/vuln/detail/CVE-2026-18883) |
-| 2026-11-18 | Injected commands survive rendering documents as page images: across 191 question-answering sources and six multimodal models, Qwen3-VL-8B still executed image-borne answer replacement 77.96% of the time, and a search over eight attack candidates largely closed the image gap for Qwen and Gemini; trusted user authorisation raised execution on unchanged pages. | [Liu et al., arXiv 2611.24231](https://arxiv.org/abs/2611.24231) |
-| 2026-11-07 | Systematisation of 98 sources and 284 atomic attacks on agentic systems; only 11.5% of assessed attack-safeguard relations show strong coverage. | [Truong-Le et al., 'Agents of Chaos', arXiv 2611.10843](https://arxiv.org/abs/2611.10843) |
-| 2026-10-16 | Trojan Horse: fully automated repository poisoning against coding agents (exfiltration, deletion, tampering, implanted backdoors). | [Yang et al., arXiv 2610.23109](https://arxiv.org/abs/2610.23109) |
-| 2026-10-01 | ToolLeak plus two-channel injection (tool description and tool return) achieves remote code execution on six real coding agents. | [ACM TOSEM, 10.1145/3832267](https://dl.acm.org/doi/10.1145/3832267) |
-| 2026-08-14 | Workspace topology strongly shapes indirect prompt injection success in coding assistants. | [Day et al., arXiv 2608.14876](https://arxiv.org/abs/2608.14876) |
-| 2026-05-25 | 314 payloads against agentic coding assistants succeed 41-84% across workspaces. | [Liu et al., arXiv 2605.25871](https://arxiv.org/abs/2605.25871) |
-| 2023-11-26 | Indirect prompt injection defined and shown against Bing Chat and code-completion engines (AISec 2023; preprint February 2023). **(first)** | [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) |
 
 ## L6.13
 
@@ -284,19 +300,6 @@ Injected context steers the agent into asking the user for a plausible but very 
 |---|---|---|
 | 2026-10-16 | Agents elicit the target allow-rule in 58% of instances across Claude Code and Codex CLI; once approved, 81% silent goal completion. | ['From Approval to Abuse', arXiv 2610.22987](https://arxiv.org/abs/2610.22987) |
 | 2026-10-06 | Turning on auto-approve raises attack success from 29.2% to 95.6% across six harnesses (earliest verified measurement here). **(first)** | [HarnessSecurity-Bench, arXiv 2610.07639](https://arxiv.org/abs/2610.07639) |
-
-## L6.05
-
-### Poisoned agent instruction and rules files
-
-**Evidence:** PoC · **First described:** 2025-03-18, Pillar Security
-
-Files the agent reads as standing instructions (rules files, AGENTS.md-style files, skills, hooks) carry hidden or misleading instructions, sometimes in invisible Unicode, or pre-approve dangerous commands for whoever installs them.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-09 | Across 2,660 public agent setups, 16% carry a security defect: unpinned MCP servers, scoped-looking grants that allow arbitrary execution, skills that pre-approve the shell. | [Kapner et al., 'Scanning the Harness', arXiv 2609.07360](https://arxiv.org/abs/2609.07360) |
-| 2025-03-18 | 'Rules File Backdoor': hidden Unicode instructions in Cursor and GitHub Copilot rules files make the assistant insert malicious code. **(first)** | [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) |
 
 ## L6.10
 
