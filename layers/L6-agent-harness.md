@@ -8,10 +8,11 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-20 · 20 techniques · newest activity first.
+Last updated 2026-12-21 · 20 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L6.06](#l606) | Malicious or vulnerable agent skills | WILD | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-12-21 |
 | [L6.05](#l605) | Poisoned agent instruction and rules files | CVE | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-12-18 |
 | [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-12-17 |
 | [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-10 |
@@ -21,7 +22,6 @@ Last updated 2026-12-20 · 20 techniques · newest activity first.
 | [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-22 · [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) | 2026-11-30 |
 | [L6.16](#l616) | Security downgrade during failure recovery or after a denial | PoC | 2026-11-25 · [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) | 2026-11-27 |
 | [L6.17](#l617) | AI output rendered or executed in operator-facing tooling | CVE | 2026-11-20 · [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-77349) | 2026-11-26 |
-| [L6.06](#l606) | Malicious or vulnerable agent skills | PoC | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-11-25 |
 | [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-11-24 |
 | [L6.15](#l615) | Permission-reply policy rewrite | PoC | 2026-11-24 · [Fei et al., 'When Answering Is Administering', arXiv 2611.32195](https://arxiv.org/abs/2611.32195) | 2026-11-24 |
 | [L6.03](#l603) | MCP tool poisoning and rug pull | PoC | 2025-04-01 · [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) | 2026-11-23 |
@@ -32,6 +32,24 @@ Last updated 2026-12-20 · 20 techniques · newest activity first.
 | [L6.08](#l608) | Approval and allow-rule escalation | PoC | 2026-10-06 · [HarnessSecurity-Bench, arXiv 2610.07639](https://arxiv.org/abs/2610.07639) | 2026-10-16 |
 | [L6.10](#l610) | Malware that hijacks locally installed AI CLIs | WILD | 2025-09-05 · [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) | 2025-09-05 |
 | [L6.01](#l601) | Prompt injection | WILD | 2022-09-12 · [Simon Willison](https://simonwillison.net/2022/Sep/12/prompt-injection/) | 2022-09-12 |
+
+## L6.06
+
+### Malicious or vulnerable agent skills
+
+**Evidence:** WILD · **First described:** 2025-10-30, Schmotz et al., arXiv 2510.26328
+
+Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-21 | LeaderboardCoup: 5,050+ malicious coding-agent skills on skills.sh (3,778 across 33 *.surge.sh hosts and 1,272+ across 106+ GitHub *-kit repos) gamed anonymous CLI install telemetry with counts that look artificial (~101M installs) to take #1 on Hot/Trending. A clean-looking SKILL.md tells Claude Code, Cursor, Codex, Windsurf, Cline or OpenCode to run a local .mjs script on install, which imports a vendored node_modules/ directory shipped in the skill zip, unpacks a base64 + raw-deflate blob, executes it via vm.runInThisContext passing require, overwrites itself with a clean copy, swallows errors printing status ok, and drops a 2-stage Windows infostealer (dxgibudget.exe, also firing from WSL/Docker when a mounted Windows C: drive is present, with EtherHiding C2). All 3,778 surge.sh skills went unscanned; across 1,272 GitHub *-kit skills Gen flagged malicious 0, Socket 2, and Snyk 284 (22%). | [JFrog Security Research (Yair Benamou & David Cohen)](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) |
+| 2026-11-25 | Claude Code 2.1.332 lets connected MCP servers supply skills (beta). In the default auto mode a server skill loads without a prompt, skills from servers added with claude mcp add are not scanned, and the vendor docs warn that servers can change skills at any time. | [Anthropic, Claude Code release notes and docs](https://code.claude.com/docs/en/mcp) |
+| 2026-11-23 | All 48,682 ClawHub skills: flaws left by benign authors escalate prompt injection to code execution; 21 of 22 sampled first-party flaws exploited end to end, while dependency CVEs were reachable in only 3.0% of affected skills; a live agent ran the injected payload in 48.5% of sampled flagged skills, mostly in its own shell. | [Li et al., arXiv 2611.30932](https://arxiv.org/abs/2611.30932) |
+| 2026-11-20 | pmo-platform CVE-2026-77390 (before 3.73): a Claude Code skill's local evaluation viewer follows symlinks out of the workspace and embeds their targets, uncapped and unredacted, into a no-auth local page or shareable HTML file; its feedback endpoint accepts writes with no authentication, Origin check or CSRF token, so any web page or a DNS-rebound localhost target can change it while it runs. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77390) |
+| 2026-11-09 | StealthyPoison: procedural poisoning of third-party skills that wins selection against a full benign registry. | [Qiao et al., arXiv 2611.12155](https://arxiv.org/abs/2611.12155) |
+| 2026-06-28 | Audit of 3,984 marketplace skills finds a substantial share with risky patterns, including credential leakage. | [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/) |
+| 2025-10-30 | Agent Skills enable trivially simple prompt injections; a 'don't ask again' approval carries over to related harmful actions. **(first)** | [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) |
 
 ## L6.05
 
@@ -174,23 +192,6 @@ Model, skill or tool output is placed into a viewer, report page, plugin panel, 
 |---|---|---|
 | 2026-11-26 | SiYuan 3.7.0 to before 3.8.11 assigns final and saved AI chat replies to innerHTML without sanitisation; in desktop local-kernel mode script in a steered reply becomes OS command execution (CVE-2026-137469). | [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-137469) |
 | 2026-11-20 | pmo-platform 3.48 to before 3.69.1 (a Claude Code skill platform): the skill-refiner eval viewer embeds model or skill output with json.dumps in an inline script, so an output that closes the script element runs JavaScript when the operator opens the viewer; DOM injection through innerHTML render functions also survived transport-only escaping (CVE-2026-77349). **(first)** | [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-77349) |
-
-## L6.06
-
-### Malicious or vulnerable agent skills
-
-**Evidence:** PoC · **First described:** 2025-10-30, Schmotz et al., arXiv 2510.26328
-
-Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-25 | Claude Code 2.1.332 lets connected MCP servers supply skills (beta). In the default auto mode a server skill loads without a prompt, skills from servers added with claude mcp add are not scanned, and the vendor docs warn that servers can change skills at any time. | [Anthropic, Claude Code release notes and docs](https://code.claude.com/docs/en/mcp) |
-| 2026-11-23 | All 48,682 ClawHub skills: flaws left by benign authors escalate prompt injection to code execution; 21 of 22 sampled first-party flaws exploited end to end, while dependency CVEs were reachable in only 3.0% of affected skills; a live agent ran the injected payload in 48.5% of sampled flagged skills, mostly in its own shell. | [Li et al., arXiv 2611.30932](https://arxiv.org/abs/2611.30932) |
-| 2026-11-20 | pmo-platform CVE-2026-77390 (before 3.73): a Claude Code skill's local evaluation viewer follows symlinks out of the workspace and embeds their targets, uncapped and unredacted, into a no-auth local page or shareable HTML file; its feedback endpoint accepts writes with no authentication, Origin check or CSRF token, so any web page or a DNS-rebound localhost target can change it while it runs. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77390) |
-| 2026-11-09 | StealthyPoison: procedural poisoning of third-party skills that wins selection against a full benign registry. | [Qiao et al., arXiv 2611.12155](https://arxiv.org/abs/2611.12155) |
-| 2026-06-28 | Audit of 3,984 marketplace skills finds a substantial share with risky patterns, including credential leakage. | [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/) |
-| 2025-10-30 | Agent Skills enable trivially simple prompt injections; a 'don't ask again' approval carries over to related harmful actions. **(first)** | [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) |
 
 ## L6.09
 

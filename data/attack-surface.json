@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "layers": [
     {
       "id": "L1",
@@ -1085,9 +1085,15 @@
       "id": "L6.06",
       "layer": "L6",
       "name": "Malicious or vulnerable agent skills",
-      "evidence": "PoC",
+      "evidence": "WILD",
       "summary": "Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.",
       "events": [
+        {
+          "date": "2026-12-21",
+          "what": "LeaderboardCoup: 5,050+ malicious coding-agent skills on skills.sh (3,778 across 33 *.surge.sh hosts and 1,272+ across 106+ GitHub *-kit repos) gamed anonymous CLI install telemetry with counts that look artificial (~101M installs) to take #1 on Hot/Trending. A clean-looking SKILL.md tells Claude Code, Cursor, Codex, Windsurf, Cline or OpenCode to run a local .mjs script on install, which imports a vendored node_modules/ directory shipped in the skill zip, unpacks a base64 + raw-deflate blob, executes it via vm.runInThisContext passing require, overwrites itself with a clean copy, swallows errors printing status ok, and drops a 2-stage Windows infostealer (dxgibudget.exe, also firing from WSL/Docker when a mounted Windows C: drive is present, with EtherHiding C2). All 3,778 surge.sh skills went unscanned; across 1,272 GitHub *-kit skills Gen flagged malicious 0, Socket 2, and Snyk 284 (22%).",
+          "source": "JFrog Security Research (Yair Benamou & David Cohen)",
+          "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/"
+        },
         {
           "date": "2026-11-25",
           "what": "Claude Code 2.1.332 lets connected MCP servers supply skills (beta). In the default auto mode a server skill loads without a prompt, skills from servers added with claude mcp add are not scanned, and the vendor docs warn that servers can change skills at any time.",
