@@ -8,11 +8,11 @@ The runner is the engine (Ollama, llama.cpp, vLLM, SGLang, LM Studio) or gateway
 
 *Example:* Pulling a model from a malicious registry writes a file outside the model folder, and the server runs it as root on the next restart.
 
-Last updated 2026-12-21 · 14 techniques · newest activity first.
+Last updated 2026-12-24 · 14 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
-| [L3.11](#l311) | Inference-server request handling bugs | CVE | 2026-08-07 · [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) | 2026-12-18 |
+| [L3.11](#l311) | Inference-server request handling bugs | CVE | 2026-08-07 · [Cyera Research (DEF CON 34)](https://www.cyera.com/research/breaking-local-ai-runtimes-10-vulnerabilities-in-the-engine-behind-your-open-source-models) | 2026-12-22 |
 | [L3.14](#l314) | Cross-tenant leakage from shared speculative-decoding corpora | PoC | 2026-12-16 · [Lyu, Chen & Chen, arXiv 2612.26615](https://arxiv.org/abs/2612.26615) | 2026-12-16 |
 | [L3.10](#l310) | Cross-tenant KV-cache exposure (stale state, redirected block mapping or scheduler token reuse) | PoC | 2026-11-19 · [Wang et al., arXiv 2611.25945](https://arxiv.org/abs/2611.25945) | 2026-11-26 |
 | [L3.03](#l303) | GGUF parser memory corruption | CVE | 2026-07-23 · [Stingrai (secondary; check NVD)](https://www.stingrai.io/blog/malicious-gguf-file-llama-cpp-parser-rce) | 2026-11-20 |
@@ -37,6 +37,11 @@ The runner's HTTP server mishandles fields in an ordinary API request (memory er
 
 | Date | What happened | Source |
 |---|---|---|
+| 2026-12-22 | SGLang CVE-2026-156594 (up to 1.0.0): the Cosmos3 action sampling parameters allow remote resource allocation; a public exploit is reported and the fix was not merged on 2026-12-24. | [NVD / CVE record (CNA: VulDB)](https://nvd.nist.gov/vuln/detail/CVE-2026-156594) |
+| 2026-12-22 | SGLang CVE-2026-156593 (up to 1.0.1): highly compressed data in the encrypted_content field of the OpenAI Responses API can be used remotely against the server; a public exploit is reported and the fix was not merged on 2026-12-24. | [NVD / CVE record (CNA: VulDB)](https://nvd.nist.gov/vuln/detail/CVE-2026-156593) |
+| 2026-12-22 | SGLang CVE-2026-158328 (CVSS 8.7, through 1.0.1): one POST /generate request with input_embeds terminates a Qwen3-VL or Qwen3.5 server running with --disable-radix-cache, with no authentication. No fixed release on 2026-12-24. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-158328) |
+| 2026-12-22 | SGLang CVE-2026-158327 (CVSS 8.7, before 1.0.1): a prefill-only POST /generate request with several token_indices_to_pool positions raises an uncaught scheduler error that terminates a LoRA-enabled server, with no authentication. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-158327) |
+| 2026-12-21 | SGLang CVE-2026-156352 (up to 1.0.0, fixed 1.0.1): a request argument to build_sampling_params in the OpenAI-compatible multimodal generation entry point allows remote resource allocation; a public exploit is reported. | [NVD / CVE record (CNA: VulDB)](https://nvd.nist.gov/vuln/detail/CVE-2026-156352) |
 | 2026-12-18 | llama.cpp CVE-2026-155920 (CVSS 9.3): deserialize_tensor() in ggml-rpc-server computes zero size for a non-empty zero-stride quantized tensor (Q8_0 with nb[0]=0) and skips buffer bounds checks, letting an unauthenticated remote GRAPH_COMPUTE request read and write server process memory. Affects b12658-b13467 (and b13468 remained unpatched with fix PRs #34105/#35110 open as of 2026-12-20); only reachable where ggml-rpc-server is exposed. | [NVD / VulnCheck](https://nvd.nist.gov/vuln/detail/CVE-2026-155920) |
 | 2026-11-26 | llama.cpp CVE-2026-137567 (b11450 before b12658): the ggml RPC server (rpc-server, used for --rpc distributed inference) lets an unauthenticated client learn buffer bases with BUFFER_GET_BASE, then send RPC_CMD_COPY_TENSOR with a zero-element destination tensor and a pointer below the buffer base, writing to arbitrary heap addresses (crash or code execution). Only hosts running the RPC server are affected, not plain llama-server. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137567) |
 | 2026-11-26 | vLLM CVE-2026-137476 (0.3.0 before 0.30.0): the OpenAI-compatible server's shared validation-error handler rendered every Pydantic error, each able to repeat the full offending input, so one malformed unauthenticated request (e.g. POST /v1/responses) produced a disproportionately large reply that costs server CPU and memory and can disrupt downstream proxies. Availability only. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137476) |

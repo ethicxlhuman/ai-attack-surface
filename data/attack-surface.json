@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-24",
   "layers": [
     {
       "id": "L1",
@@ -809,6 +809,12 @@
       "summary": "Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.",
       "events": [
         {
+          "date": "2026-12-21",
+          "what": "DeepSeek-Reasonix CVE-2026-156856 (CVSS 5.3, before 1.34.0): prompt injection steers the agent to request an edit on a path outside the workspace, and the edit preview reads that file into the approval card and session log.",
+          "source": "NVD / CVE record (CNA: VulnCheck)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156856"
+        },
+        {
           "date": "2026-12-17",
           "what": "Agentica CVE-2026-154724 (CVSS 9.3, before 1.6.6): workspace sandboxing protected only top-level .git/config and .git/hooks, allowing prompt-injected or sandboxed commands to plant a nested git repository with core.fsmonitor set as a gitlink so host-side git status executes the monitor command outside the sandbox as the host user.",
           "source": "NVD / VulnCheck",
@@ -1245,6 +1251,12 @@
       "summary": "An MCP server builds a shell or SQL command from the arguments the model passes it, so a malicious client or injected text in the model's context runs arbitrary commands, often despite a 'read-only' mode.",
       "events": [
         {
+          "date": "2026-12-21",
+          "what": "Continue CLI CVE-2026-156922 (CVSS 8.5, through 1.5.47): the Search tool passes search arguments and repository .gitignore lines to a shell, so a planted $() substitution or a prompt-injected search pattern runs commands as the local user without confirmation. No fixed release on 2026-12-24.",
+          "source": "NVD / CVE record (CNA: VulnCheck)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156922"
+        },
+        {
           "date": "2026-11-21",
           "what": "SurrealDB MCP server CVE-2026-134293: an escaped backtick in a tool argument breaks out of identifier quoting and runs arbitrary SurrealQL; affects 3.1.0 to before 4.0.0.",
           "source": "NVD / CVE record (CNA: VulnCheck)",
@@ -1366,6 +1378,36 @@
       "evidence": "CVE",
       "summary": "The runner's HTTP server mishandles fields in an ordinary API request (memory errors, missing validation), so anyone who can reach the endpoint can crash it or corrupt memory, with no model file involved.",
       "events": [
+        {
+          "date": "2026-12-22",
+          "what": "SGLang CVE-2026-156594 (up to 1.0.0): the Cosmos3 action sampling parameters allow remote resource allocation; a public exploit is reported and the fix was not merged on 2026-12-24.",
+          "source": "NVD / CVE record (CNA: VulDB)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156594"
+        },
+        {
+          "date": "2026-12-22",
+          "what": "SGLang CVE-2026-156593 (up to 1.0.1): highly compressed data in the encrypted_content field of the OpenAI Responses API can be used remotely against the server; a public exploit is reported and the fix was not merged on 2026-12-24.",
+          "source": "NVD / CVE record (CNA: VulDB)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156593"
+        },
+        {
+          "date": "2026-12-22",
+          "what": "SGLang CVE-2026-158328 (CVSS 8.7, through 1.0.1): one POST /generate request with input_embeds terminates a Qwen3-VL or Qwen3.5 server running with --disable-radix-cache, with no authentication. No fixed release on 2026-12-24.",
+          "source": "NVD / CVE record (CNA: VulnCheck)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158328"
+        },
+        {
+          "date": "2026-12-22",
+          "what": "SGLang CVE-2026-158327 (CVSS 8.7, before 1.0.1): a prefill-only POST /generate request with several token_indices_to_pool positions raises an uncaught scheduler error that terminates a LoRA-enabled server, with no authentication.",
+          "source": "NVD / CVE record (CNA: VulnCheck)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158327"
+        },
+        {
+          "date": "2026-12-21",
+          "what": "SGLang CVE-2026-156352 (up to 1.0.0, fixed 1.0.1): a request argument to build_sampling_params in the OpenAI-compatible multimodal generation entry point allows remote resource allocation; a public exploit is reported.",
+          "source": "NVD / CVE record (CNA: VulDB)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156352"
+        },
         {
           "date": "2026-12-18",
           "what": "llama.cpp CVE-2026-155920 (CVSS 9.3): deserialize_tensor() in ggml-rpc-server computes zero size for a non-empty zero-stride quantized tensor (Q8_0 with nb[0]=0) and skips buffer bounds checks, letting an unauthenticated remote GRAPH_COMPUTE request read and write server process memory. Affects b12658-b13467 (and b13468 remained unpatched with fix PRs #34105/#35110 open as of 2026-12-20); only reachable where ggml-rpc-server is exposed.",
@@ -1569,6 +1611,38 @@
           "what": "Even with full KV-cache tenant isolation, echo probes reading speculative acceptance counters in SGLang NGRAM identified victim secrets among 20 candidates in 30/30 consecutive trials on Qwen2.5-7B-Instruct (single victim request, no resets or replay; 29/30 on QwQ-32B-AWQ) and reconstructed 7/18 secrets exactly without candidates under reset-and-replay (84.6% mean LCS coverage); vLLM SuffixDecoding identified 30/30 targets from shared response history when detailed per-request speculative metrics were enabled.",
           "source": "Lyu, Chen & Chen, arXiv 2612.26615",
           "url": "https://arxiv.org/abs/2612.26615",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.21",
+      "layer": "L6",
+      "name": "Write-then-execute join (agent-written files run later outside confinement)",
+      "evidence": "PoC",
+      "summary": "An agent confined to a project folder writes a file it is allowed to write, such as a build script, a generated module or a Git hook. The developer later runs it with their own privileges. Every step is permitted on its own, so the confinement never sees a violation.",
+      "events": [
+        {
+          "date": "2026-12-18",
+          "what": "Researchers traced the join in a real coding agent's tasks and measured it on a workload with legitimate handoffs and on real repositories: a tool server confined to the project directory wrote files that the developer then executed outside that confinement.",
+          "source": "Luo et al., arXiv 2612.30297",
+          "url": "https://arxiv.org/abs/2612.30297",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.22",
+      "layer": "L6",
+      "name": "Recovery-aware prompt injection (harm that survives rollback)",
+      "evidence": "PoC",
+      "summary": "The injected instructions plan for cleanup. The harm is placed where the victim's recovery step cannot reach: a scheduled effect that fires later, a carrier that re-infects the agent, a hijacked repair step, or a change outside the user's own state.",
+      "events": [
+        {
+          "date": "2026-12-19",
+          "what": "In an AgentDojo extension with 40 recovery-aware injection tasks and three models, even a full snapshot restore left harm in place for 24% to 34% of successful attacks, and recovery-aware attacks kept 5 to 13 percentage points more harm than their naive twins on average under every recovery strategy tested.",
+          "source": "Hossain & Shayoni, arXiv 2612.31782",
+          "url": "https://arxiv.org/abs/2612.31782",
           "first": true
         }
       ]
