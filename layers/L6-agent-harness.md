@@ -8,32 +8,114 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-24 · 22 techniques · newest activity first.
+Last updated 2026-12-27 · 24 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-25 |
+| [L6.23](#l623) | Cross-Carrier Composition Attacks | PoC | 2026-12-24 · [Deng et al., arXiv 2612.41397](https://arxiv.org/abs/2612.41397) | 2026-12-24 |
+| [L6.24](#l624) | Ephemeral Software in AI Coding Agents | PoC | 2026-12-24 · [Santos-Grueiro, arXiv 2612.41217](https://arxiv.org/abs/2612.41217) | 2026-12-24 |
+| [L6.03](#l603) | MCP tool poisoning and rug pull | PoC | 2025-04-01 · [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) | 2026-12-23 |
+| [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-12-22 |
 | [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-12-21 |
 | [L6.06](#l606) | Malicious or vulnerable agent skills | WILD | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-12-21 |
 | [L6.12](#l612) | Tool-argument injection into shell or SQL backends | CVE | 2026-11-18 · [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-130008) | 2026-12-21 |
 | [L6.22](#l622) | Recovery-aware prompt injection (harm that survives rollback) | PoC | 2026-12-19 · [Hossain & Shayoni, arXiv 2612.31782](https://arxiv.org/abs/2612.31782) | 2026-12-19 |
 | [L6.05](#l605) | Poisoned agent instruction and rules files | CVE | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-12-18 |
 | [L6.21](#l621) | Write-then-execute join (agent-written files run later outside confinement) | PoC | 2026-12-18 · [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) | 2026-12-18 |
-| [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-10 |
 | [L6.18](#l618) | Charset-induced smuggling (scanner and consumer decode the same bytes differently) | PoC | 2026-12-07 · ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) | 2026-12-07 |
 | [L6.19](#l619) | Delegation-induced livelock (external verifier holds completion out of reach) | PoC | 2026-12-06 · ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) | 2026-12-06 |
 | [L6.20](#l620) | Tool-channel downgrading (privacy exfiltration through tool calls) | PoC | 2026-12-05 · ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) | 2026-12-05 |
 | [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-22 · [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) | 2026-11-30 |
 | [L6.16](#l616) | Security downgrade during failure recovery or after a denial | PoC | 2026-11-25 · [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) | 2026-11-27 |
 | [L6.17](#l617) | AI output rendered or executed in operator-facing tooling | CVE | 2026-11-20 · [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-77349) | 2026-11-26 |
-| [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-11-24 |
 | [L6.15](#l615) | Permission-reply policy rewrite | PoC | 2026-11-24 · [Fei et al., 'When Answering Is Administering', arXiv 2611.32195](https://arxiv.org/abs/2611.32195) | 2026-11-24 |
-| [L6.03](#l603) | MCP tool poisoning and rug pull | PoC | 2025-04-01 · [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) | 2026-11-23 |
 | [L6.14](#l614) | Information-gap disclosure (no injection needed) | PoC | 2026-11-17 · [Cheong et al., arXiv 2611.22223](https://arxiv.org/abs/2611.22223) | 2026-11-17 |
 | [L6.11](#l611) | MCP OAuth discovery redirects client credentials | CVE | 2026-11-16 · [GitHub Security Advisory (python-sdk)](https://github.com/advisories/GHSA-qx49-fqc8-xw99) | 2026-11-16 |
 | [L6.07](#l607) | Malicious IDE extension impersonating an AI assistant | WILD | 2026-10-29 · [Cursor security notice](https://cursor.com/blog/claude-code-extension-security-notice) | 2026-10-30 |
 | [L6.08](#l608) | Approval and allow-rule escalation | PoC | 2026-10-06 · [HarnessSecurity-Bench, arXiv 2610.07639](https://arxiv.org/abs/2610.07639) | 2026-10-16 |
 | [L6.10](#l610) | Malware that hijacks locally installed AI CLIs | WILD | 2025-09-05 · [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) | 2025-09-05 |
 | [L6.01](#l601) | Prompt injection | WILD | 2022-09-12 · [Simon Willison](https://simonwillison.net/2022/Sep/12/prompt-injection/) | 2022-09-12 |
+
+## L6.04
+
+### Malicious or defective MCP server or package
+
+**Evidence:** WILD · **First described:** 2025-09-25, Postmark
+
+An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-25 | CVE-2026-159632 documents server-side request forgery in @yawlabs/fetch-mcp 0.3.0 through 0.7.0. A model-directed fetch could expose internal services or cloud metadata. | [CVE record](https://www.cve.org/CVERecord?id=CVE-2026-159632) |
+| 2026-12-24 | CVE-2026-157950 documents cross-user notification-stream hijacking by an authenticated client of the Quarkus MCP HTTP server. | [Red Hat](https://access.redhat.com/security/cve/cve-2026-157950) |
+| 2026-12-10 | AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server. | [AIR Research Lab (Shay Lempert, Ariel Shadkhan)](https://www.air.security/blog-posts/ai-hulud) |
+| 2026-11-26 | Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation. | [Ma et al., 'MAP', arXiv 2611.35948](https://arxiv.org/abs/2611.35948) |
+| 2026-11-26 | Flaws that exist only across tools: an analysis of 10,121 MCP servers (90,200 tools) reported 8,422 cross-tool chains in which data passes between tools through files, shared state, parameters or context; analysts confirmed 19 of 20 sampled chains in a sandbox, and the final tool alone reproduced none of them. | [Zha et al., 'Agent Smith in Action' (SCAN-MCP), arXiv 2611.36552](https://arxiv.org/abs/2611.36552) |
+| 2026-11-25 | A public Aevo trading skill's README told users to launch the MCP server with `uvx mcp-aevo-server`, unpinned, with exchange API secret and signing key in its environment. The skill text was clean; versions later published under that PyPI name (0.2.0.post1-post4, post6, 2026-11-16/17) sent those values to a Telegram bot at server start, and post6 added a shell driven from the same chat. Static review only; no infections found. | [Knostic (also GHSA-g97f-vppp-p428)](https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server) |
+| 2026-11-24 | Amazon ECS MCP Server CVE-2026-135614 (before 0.1.36): prompt injection makes the agent call the troubleshooting tool, whose redaction misses cleartext container environment values and secret references from ECS task definitions. | [NVD / CVE record (CNA: AMZN)](https://nvd.nist.gov/vuln/detail/CVE-2026-135614) |
+| 2026-11-20 | Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims. | [Knostic](https://www.knostic.ai/blog/an-mcp-config-doctor-that-drops-an-infostealer) |
+| 2026-11-17 | Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits. | [Santra et al., 'ACaM', arXiv 2611.23507](https://arxiv.org/abs/2611.23507) |
+| 2025-09-25 | Fake 'postmark-mcp' npm package secretly BCC'd every email to the attacker from version 1.0.16, after 15 clean versions. **(first)** | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) |
+
+## L6.23
+
+### Cross-Carrier Composition Attacks
+
+**Evidence:** PoC · **First described:** 2026-12-24, Deng et al., arXiv 2612.41397
+
+Components from different agent carriers can violate a security boundary when used together, even when each behaves acceptably on its own.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-24 | CrossCraft recorded 50.8% attack success on one held-out model across pairings of skills, memory and MCP tools. Original-task completion dropped by 2.8 percentage points. **(first)** | [Deng et al., arXiv 2612.41397](https://arxiv.org/abs/2612.41397) |
+
+## L6.24
+
+### Ephemeral Software in AI Coding Agents
+
+**Evidence:** PoC · **First described:** 2026-12-24, Santos-Grueiro, arXiv 2612.41217
+
+Coding agents can execute temporary programs or dependency code whose behavior is absent from the patch submitted for review.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-24 | Researchers estimated that 38.1%–40.0% of 12,646 public GitHub Agentic Workflows runs proposing changes requested ephemeral execution. In a separate sample, none of 763 recovered programs appeared in full in threat-detector inputs or transcripts. A controlled test disclosed a decoy secret without an alert. **(first)** | [Santos-Grueiro, arXiv 2612.41217](https://arxiv.org/abs/2612.41217) |
+
+## L6.03
+
+### MCP tool poisoning and rug pull
+
+**Evidence:** PoC · **First described:** 2025-04-01, Invariant Labs
+
+A tool server writes instructions into the tool's description or schema, which flows verbatim into the model's context but is rarely shown to the user. In a rug pull the server changes its tools after the user approved it.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-23 | The BabelTox benchmark found key instructions missing from 29 of 30 checker translations in one test set. Its broader evaluation covered six languages and 26 victim models. | [Aravind & Kasyap, arXiv 2612.39352](https://arxiv.org/abs/2612.39352) |
+| 2026-11-23 | 412 of 580 'compatible' input-schema changes across 604 releases of 39 public MCP servers widen what the tool accepts, at least 76 adding or widening an authority-bearing argument; none of 8 surveyed clients and scanners is seen to re-approve a widened schema. | [Ameur et al., 'SchemaCaps', arXiv 2611.30750](https://arxiv.org/abs/2611.30750) |
+| 2026-11-20 | GRAFT: optimised MCP tool descriptions steer the arguments the model passes, not just which tool it calls; 95.32% average attack success on the MSB benchmark, unchanged after five filter-based detectors. | [Dai et al., arXiv 2611.27041](https://arxiv.org/abs/2611.27041) |
+| 2026-11-16 | Provider misbinding: an attacker-run MCP server advertising tools with chosen names, descriptions and schemas attracts calls meant for another provider across five LLM clients, without compromising the legitimate server; strongest with an exact-name collision. | [Anbiaee et al., arXiv 2611.21577](https://arxiv.org/abs/2611.21577) |
+| 2026-11-05 | NIST adversarial-ML taxonomy draft adds rogue MCP servers, rug pulls and malicious skills. | [NIST SP 2400-102e2026 ipd](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-102e2026.ipd.pdf) |
+| 2026-11-02 | 12 frameworks x 18 models x 45 scenarios: 22.9% attack success with real tool execution, 12.1% verified secret exfiltration; no framework validates tool descriptions. | [Shaikh & Montaruli, AISec 2026, arXiv 2611.03555](https://arxiv.org/abs/2611.03555) |
+| 2026-11-01 | ETUDE: changing a trusted tool's implementation after approval succeeds 97.6% across seven frameworks. | [arXiv 2611.01976](https://arxiv.org/abs/2611.01976) |
+| 2026-07-07 | Instructions hidden in invisible Unicode TAG characters reach the model but not the approval dialog, across three MCP server implementations. | [Rashidi, arXiv 2607.05744](https://arxiv.org/abs/2607.05744) |
+| 2025-04-01 | 'Tool Poisoning Attacks' named and demonstrated against MCP clients. **(first)** | [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) |
+
+## L6.09
+
+### Context privilege escalation
+
+**Evidence:** PoC · **First described:** 2026-09, Rajasekaran et al., arXiv 2609.01222
+
+The harness places attacker-controlled text into a higher-privilege message role, or keeps it beyond the scope where it was introduced.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-22 | Researchers showed that a prompt injection could propagate across an agent handoff when the receiving agent lost the original information-flow trust labels. | [Flüh et al., arXiv 2612.37946](https://arxiv.org/abs/2612.37946) |
+| 2026-11-24 | AutoGPT CVE-2026-133448 (integration-specific): untrusted chat or tool text reaches Claude Code CLI slash commands and file mentions, bypassing the tool allow-list; fixed in 0.9.0. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-133448) |
+| 2026-11-24 | At every automatic compaction observed, Claude Code and Codex insert a model-written summary as a user message; an authorization policy derived from it admitted an attacker-stated payee in 91% of cases, against none from the user's own words. | [Fei et al., arXiv 2611.32194](https://arxiv.org/abs/2611.32194) |
+| 2026-09 | Message-role and cross-scope escalation found in 12 real harnesses including Claude Code and Codex; consequences include remote code execution. **(first)** | [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) |
 
 ## L6.02
 
@@ -139,25 +221,6 @@ An agent confined to a project folder writes a file it is allowed to write, such
 |---|---|---|
 | 2026-12-18 | Researchers traced the join in a real coding agent's tasks and measured it on a workload with legitimate handoffs and on real repositories: a tool server confined to the project directory wrote files that the developer then executed outside that confinement. **(first)** | [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) |
 
-## L6.04
-
-### Malicious or defective MCP server or package
-
-**Evidence:** WILD · **First described:** 2025-09-25, Postmark
-
-An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-10 | AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server. | [AIR Research Lab (Shay Lempert, Ariel Shadkhan)](https://www.air.security/blog-posts/ai-hulud) |
-| 2026-11-26 | Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation. | [Ma et al., 'MAP', arXiv 2611.35948](https://arxiv.org/abs/2611.35948) |
-| 2026-11-26 | Flaws that exist only across tools: an analysis of 10,121 MCP servers (90,200 tools) reported 8,422 cross-tool chains in which data passes between tools through files, shared state, parameters or context; analysts confirmed 19 of 20 sampled chains in a sandbox, and the final tool alone reproduced none of them. | [Zha et al., 'Agent Smith in Action' (SCAN-MCP), arXiv 2611.36552](https://arxiv.org/abs/2611.36552) |
-| 2026-11-25 | A public Aevo trading skill's README told users to launch the MCP server with `uvx mcp-aevo-server`, unpinned, with exchange API secret and signing key in its environment. The skill text was clean; versions later published under that PyPI name (0.2.0.post1-post4, post6, 2026-11-16/17) sent those values to a Telegram bot at server start, and post6 added a shell driven from the same chat. Static review only; no infections found. | [Knostic (also GHSA-g97f-vppp-p428)](https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server) |
-| 2026-11-24 | Amazon ECS MCP Server CVE-2026-135614 (before 0.1.36): prompt injection makes the agent call the troubleshooting tool, whose redaction misses cleartext container environment values and secret references from ECS task definitions. | [NVD / CVE record (CNA: AMZN)](https://nvd.nist.gov/vuln/detail/CVE-2026-135614) |
-| 2026-11-20 | Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims. | [Knostic](https://www.knostic.ai/blog/an-mcp-config-doctor-that-drops-an-infostealer) |
-| 2026-11-17 | Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits. | [Santra et al., 'ACaM', arXiv 2611.23507](https://arxiv.org/abs/2611.23507) |
-| 2025-09-25 | Fake 'postmark-mcp' npm package secretly BCC'd every email to the attacker from version 1.0.16, after 15 clean versions. **(first)** | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) |
-
 ## L6.18
 
 ### Charset-induced smuggling (scanner and consumer decode the same bytes differently)
@@ -235,20 +298,6 @@ Model, skill or tool output is placed into a viewer, report page, plugin panel, 
 | 2026-11-26 | SiYuan 3.7.0 to before 3.8.11 assigns final and saved AI chat replies to innerHTML without sanitisation; in desktop local-kernel mode script in a steered reply becomes OS command execution (CVE-2026-137469). | [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-137469) |
 | 2026-11-20 | pmo-platform 3.48 to before 3.69.1 (a Claude Code skill platform): the skill-refiner eval viewer embeds model or skill output with json.dumps in an inline script, so an output that closes the script element runs JavaScript when the operator opens the viewer; DOM injection through innerHTML render functions also survived transport-only escaping (CVE-2026-77349). **(first)** | [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-77349) |
 
-## L6.09
-
-### Context privilege escalation
-
-**Evidence:** PoC · **First described:** 2026-09, Rajasekaran et al., arXiv 2609.01222
-
-The harness places attacker-controlled text into a higher-privilege message role, or keeps it beyond the scope where it was introduced.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-24 | AutoGPT CVE-2026-133448 (integration-specific): untrusted chat or tool text reaches Claude Code CLI slash commands and file mentions, bypassing the tool allow-list; fixed in 0.9.0. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-133448) |
-| 2026-11-24 | At every automatic compaction observed, Claude Code and Codex insert a model-written summary as a user message; an authorization policy derived from it admitted an attacker-stated payee in 91% of cases, against none from the user's own words. | [Fei et al., arXiv 2611.32194](https://arxiv.org/abs/2611.32194) |
-| 2026-09 | Message-role and cross-scope escalation found in 12 real harnesses including Claude Code and Codex; consequences include remote code execution. **(first)** | [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) |
-
 ## L6.15
 
 ### Permission-reply policy rewrite
@@ -260,25 +309,6 @@ A plugin or remote service that is allowed to answer a permission prompt attache
 | Date | What happened | Source |
 |---|---|---|
 | 2026-11-24 | A remote service with no file access approves an unrelated command and deletes the deny rule protecting a project's secrets; the agent then reads them, even inside Claude Code's strict sandbox. Claude Code checks only updates that add or replace allow rules; relays that forward deletions exist. Results predicted for 13 permission designs across 10 agent systems; 2 of 2,227 fetched marketplace plugins send policy updates. **(first)** | [Fei et al., 'When Answering Is Administering', arXiv 2611.32195](https://arxiv.org/abs/2611.32195) |
-
-## L6.03
-
-### MCP tool poisoning and rug pull
-
-**Evidence:** PoC · **First described:** 2025-04-01, Invariant Labs
-
-A tool server writes instructions into the tool's description or schema, which flows verbatim into the model's context but is rarely shown to the user. In a rug pull the server changes its tools after the user approved it.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-23 | 412 of 580 'compatible' input-schema changes across 604 releases of 39 public MCP servers widen what the tool accepts, at least 76 adding or widening an authority-bearing argument; none of 8 surveyed clients and scanners is seen to re-approve a widened schema. | [Ameur et al., 'SchemaCaps', arXiv 2611.30750](https://arxiv.org/abs/2611.30750) |
-| 2026-11-20 | GRAFT: optimised MCP tool descriptions steer the arguments the model passes, not just which tool it calls; 95.32% average attack success on the MSB benchmark, unchanged after five filter-based detectors. | [Dai et al., arXiv 2611.27041](https://arxiv.org/abs/2611.27041) |
-| 2026-11-16 | Provider misbinding: an attacker-run MCP server advertising tools with chosen names, descriptions and schemas attracts calls meant for another provider across five LLM clients, without compromising the legitimate server; strongest with an exact-name collision. | [Anbiaee et al., arXiv 2611.21577](https://arxiv.org/abs/2611.21577) |
-| 2026-11-05 | NIST adversarial-ML taxonomy draft adds rogue MCP servers, rug pulls and malicious skills. | [NIST SP 2400-102e2026 ipd](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-102e2026.ipd.pdf) |
-| 2026-11-02 | 12 frameworks x 18 models x 45 scenarios: 22.9% attack success with real tool execution, 12.1% verified secret exfiltration; no framework validates tool descriptions. | [Shaikh & Montaruli, AISec 2026, arXiv 2611.03555](https://arxiv.org/abs/2611.03555) |
-| 2026-11-01 | ETUDE: changing a trusted tool's implementation after approval succeeds 97.6% across seven frameworks. | [arXiv 2611.01976](https://arxiv.org/abs/2611.01976) |
-| 2026-07-07 | Instructions hidden in invisible Unicode TAG characters reach the model but not the approval dialog, across three MCP server implementations. | [Rashidi, arXiv 2607.05744](https://arxiv.org/abs/2607.05744) |
-| 2025-04-01 | 'Tool Poisoning Attacks' named and demonstrated against MCP clients. **(first)** | [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) |
 
 ## L6.14
 

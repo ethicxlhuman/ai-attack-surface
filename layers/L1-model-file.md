@@ -8,16 +8,44 @@ A model download is a package from a stranger. Some formats (Python pickle: .bin
 
 *Example:* A Hugging Face repository that looks like a popular model but opens a reverse shell or starts a crypto-miner the moment you load it.
 
-Last updated 2026-12-24 · 6 techniques · newest activity first.
+Last updated 2026-12-27 · 6 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L1.03](#l103) | Malicious dataset or 'remote code' loader | WILD | 2026-07-16 · [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) | 2026-12-24 |
+| [L1.05](#l105) | Polyglot model files | PoC | 2024-03-04 · [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) | 2026-12-23 |
 | [L1.02](#l102) | Model-scanner evasion | WILD | 2026-03-23 · [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) | 2026-12-17 |
-| [L1.03](#l103) | Malicious dataset or 'remote code' loader | WILD | 2026-07-16 · [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) | 2026-12-17 |
 | [L1.06](#l106) | Payload appended after the last tensor of a GGUF file | WILD | 2026-11-27 · [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face/) | 2026-11-27 |
 | [L1.01](#l101) | Code execution when a pickle-based model is loaded | WILD | 2021-03-15 · [Trail of Bits, 'Never a dill moment'](https://blog.trailofbits.com/2021/03/15/never-a-dill-moment-exploiting-machine-learning-pickle-files) | 2026-10-29 |
 | [L1.04](#l104) | Typosquatting and impersonation on model hubs | WILD | 2025-10-27 · [Internetware 2025, 'Exploring Typo Squatting Threats in the Hugging Face Ecosystem'](https://dl.acm.org/doi/10.1145/3755881.3755921) | 2025-10-27 |
-| [L1.05](#l105) | Polyglot model files | PoC | 2024-03-04 · [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) | 2024-03-04 |
+
+## L1.03
+
+### Malicious dataset or 'remote code' loader
+
+**Evidence:** WILD · **First described:** 2026-07-16, Hugging Face security incident disclosure
+
+Datasets and models can ship loader code or configuration that the platform or your library executes while processing them. The attack lands on whoever processes the artifact, including the hosting platform itself.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-24 | Knostic documented 108 Hugging Face repositories posing as Llama models. Their loaders executed code in a hosted ComfyUI environment. The report did not confirm victim data theft. | [Knostic](https://www.knostic.ai/blog/fake-llama-models-comfyui-model-loader-shell) |
+| 2026-12-17 | On ModelScope, account JohnTitor2036 uploaded 19 weightless qwen4-* repositories in 83 minutes whose config.json auto_map loads configuration_qwen4pipe.py on import under trust_remote_code=True, progressing across five stages from container host-disk mounting and root SSH key injection to a persistent systemd MQTT command-execution backdoor via nsenter (SSH key carried a 'ctf' comment; intent unconfirmed, repos remained public as of 2026-12-16). | [Knostic](https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor) |
+| 2026-10-26 | Model and dataset repositories whose loading scripts decode and execute a remote second stage (e.g. a `modeling.py` running base64-decoded code) passed the hub's file scanners, which check weights rather than scripts. | [HubAudit (paper)](https://hubaudit.github.io/assets/HubAudit-Paper.pdf) |
+| 2026-07-16 | A malicious dataset abused a remote-code loader and a template injection in dataset configuration to run code on Hugging Face processing workers; the intruder then moved laterally. The campaign was run by an autonomous agent framework. **(first)** | [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) |
+
+## L1.05
+
+### Polyglot model files
+
+**Evidence:** PoC · **First described:** 2024-03-04, Trail of Bits
+
+One file is valid in two formats at once, so a tool that checks it as format A loads or passes it while another tool reads it as format B.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-23 | CVE-2026-158814 documents a heap out-of-bounds write in the safetensors loader in Colibri versions before 1.3.0. | [CVE record (VulnCheck)](https://www.cve.org/CVERecord?id=CVE-2026-158814) |
+| 2024-03-04 | PyTorch file-format polyglots described; Fickling gains a module to identify and create them. **(first)** | [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) |
 
 ## L1.02
 
@@ -34,20 +62,6 @@ Model scanners use lists of dangerous functions and file-type routing. Attackers
 | 2026-08 | 22 pickle loading paths across five frameworks, 19 missed by scanners; 133 exploitable gadgets with ~89-100% bypass. (conference held August 2026) | [Liu et al., USENIX Security 2026](https://www.usenix.org/system/files/usenixsecurity26-liu-tong.pdf) |
 | 2026-07-20 | ShadowPickle: three stealthy deserialization attacks evade ten scanners; one evades PyTorch's weights-only unpickler 32% of the time. | [Pradhan et al., arXiv 2607.17503](https://arxiv.org/abs/2607.17503) |
 | 2026-03-23 | Real malicious Hugging Face files that ModelScan misses: alternative execution functions, nested deserialization, extension mismatch (earliest verified catalogue). **(first)** | [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) |
-
-## L1.03
-
-### Malicious dataset or 'remote code' loader
-
-**Evidence:** WILD · **First described:** 2026-07-16, Hugging Face security incident disclosure
-
-Datasets and models can ship loader code or configuration that the platform or your library executes while processing them. The attack lands on whoever processes the artifact, including the hosting platform itself.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-17 | On ModelScope, account JohnTitor2036 uploaded 19 weightless qwen4-* repositories in 83 minutes whose config.json auto_map loads configuration_qwen4pipe.py on import under trust_remote_code=True, progressing across five stages from container host-disk mounting and root SSH key injection to a persistent systemd MQTT command-execution backdoor via nsenter (SSH key carried a 'ctf' comment; intent unconfirmed, repos remained public as of 2026-12-16). | [Knostic](https://www.knostic.ai/blog/fake-qwen-models-modelscope-mqtt-backdoor) |
-| 2026-10-26 | Model and dataset repositories whose loading scripts decode and execute a remote second stage (e.g. a `modeling.py` running base64-decoded code) passed the hub's file scanners, which check weights rather than scripts. | [HubAudit (paper)](https://hubaudit.github.io/assets/HubAudit-Paper.pdf) |
-| 2026-07-16 | A malicious dataset abused a remote-code loader and a template injection in dataset configuration to run code on Hugging Face processing workers; the intruder then moved laterally. The campaign was run by an autonomous agent framework. **(first)** | [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) |
 
 ## L1.06
 
@@ -86,17 +100,5 @@ Attackers register model, dataset and organisation names that look like popular 
 | Date | What happened | Source |
 |---|---|---|
 | 2025-10-27 | 1,574 squatting models against the top-100 models (10.4% suspicious), 625 squatting datasets, 302 squatting organisations on Hugging Face. **(first)** | [Internetware 2025, 'Exploring Typo Squatting Threats in the Hugging Face Ecosystem'](https://dl.acm.org/doi/10.1145/3755881.3755921) |
-
-## L1.05
-
-### Polyglot model files
-
-**Evidence:** PoC · **First described:** 2024-03-04, Trail of Bits
-
-One file is valid in two formats at once, so a tool that checks it as format A loads or passes it while another tool reads it as format B.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2024-03-04 | PyTorch file-format polyglots described; Fickling gains a module to identify and create them. **(first)** | [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) |
 
 [Back to the map](../README.md) · [Full timeline](../TIMELINE.md)
