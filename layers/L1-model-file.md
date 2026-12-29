@@ -8,13 +8,13 @@ A model download is a package from a stranger. Some formats (Python pickle: .bin
 
 *Example:* A Hugging Face repository that looks like a popular model but opens a reverse shell or starts a crypto-miner the moment you load it.
 
-Last updated 2026-12-27 · 6 techniques · newest activity first.
+Last updated 2026-12-29 · 6 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
 | [L1.03](#l103) | Malicious dataset or 'remote code' loader | WILD | 2026-07-16 · [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) | 2026-12-24 |
+| [L1.02](#l102) | Model-scanner evasion | WILD | 2026-03-23 · [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) | 2026-12-23 |
 | [L1.05](#l105) | Polyglot model files | PoC | 2024-03-04 · [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) | 2026-12-23 |
-| [L1.02](#l102) | Model-scanner evasion | WILD | 2026-03-23 · [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) | 2026-12-17 |
 | [L1.06](#l106) | Payload appended after the last tensor of a GGUF file | WILD | 2026-11-27 · [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face/) | 2026-11-27 |
 | [L1.01](#l101) | Code execution when a pickle-based model is loaded | WILD | 2021-03-15 · [Trail of Bits, 'Never a dill moment'](https://blog.trailofbits.com/2021/03/15/never-a-dill-moment-exploiting-machine-learning-pickle-files) | 2026-10-29 |
 | [L1.04](#l104) | Typosquatting and impersonation on model hubs | WILD | 2025-10-27 · [Internetware 2025, 'Exploring Typo Squatting Threats in the Hugging Face Ecosystem'](https://dl.acm.org/doi/10.1145/3755881.3755921) | 2025-10-27 |
@@ -34,6 +34,23 @@ Datasets and models can ship loader code or configuration that the platform or y
 | 2026-10-26 | Model and dataset repositories whose loading scripts decode and execute a remote second stage (e.g. a `modeling.py` running base64-decoded code) passed the hub's file scanners, which check weights rather than scripts. | [HubAudit (paper)](https://hubaudit.github.io/assets/HubAudit-Paper.pdf) |
 | 2026-07-16 | A malicious dataset abused a remote-code loader and a template injection in dataset configuration to run code on Hugging Face processing workers; the intruder then moved laterally. The campaign was run by an autonomous agent framework. **(first)** | [Hugging Face security incident disclosure](https://huggingface.co/blog/security-incident-july-2026) |
 
+## L1.02
+
+### Model-scanner evasion
+
+**Evidence:** WILD · **First described:** 2026-03-23, protectai/modelscan issue #338
+
+Model scanners use lists of dangerous functions and file-type routing. Attackers use functions not on the list, nest one payload inside another, give a file a misleading extension, or abuse whitelisted modules so the scan passes and the load still executes code.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-23 | Linked Hugging Face accounts probed LoRA ingestion services with pickle payloads under .safetensors names, Git-LFS swaps between a valid file and a malicious pickle between check and load, malformed safetensors and SSRF probes. No compromise confirmed; intent and operator unattributed. | [JFrog Security Research](https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/) |
+| 2026-12-17 | Hugging Face repository echohfhen4j9/torch-bench-blobs (130 commits, 113 files at head 1c074fa7, zero downloads) disguised XOR-encrypted Linux CUDA GPU-miner binaries as .npy tensor files across 26 XOR keys alongside Kaggle loader controllers pointing at Hugging Face Spaces. Automated scanning checked only one intermediate commit (22d7a10e) while the head commit carrying a newer payload went unscanned (static analysis only; no confirmed victim runs). | [Knostic](https://www.knostic.ai/blog/fake-tensors-hugging-face-gpu-miner-kaggle) |
+| 2026-10-27 | Analysis of why pickle defences in ML are repeatedly bypassed the same way. | [Sysdig](https://www.sysdig.com/blog/in-a-pickle-why-every-pickle-defense-in-machine-learning-is-bypassed-the-same-way) |
+| 2026-08 | 22 pickle loading paths across five frameworks, 19 missed by scanners; 133 exploitable gadgets with ~89-100% bypass. (conference held August 2026) | [Liu et al., USENIX Security 2026](https://www.usenix.org/system/files/usenixsecurity26-liu-tong.pdf) |
+| 2026-07-20 | ShadowPickle: three stealthy deserialization attacks evade ten scanners; one evades PyTorch's weights-only unpickler 32% of the time. | [Pradhan et al., arXiv 2607.17503](https://arxiv.org/abs/2607.17503) |
+| 2026-03-23 | Real malicious Hugging Face files that ModelScan misses: alternative execution functions, nested deserialization, extension mismatch (earliest verified catalogue). **(first)** | [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) |
+
 ## L1.05
 
 ### Polyglot model files
@@ -46,22 +63,6 @@ One file is valid in two formats at once, so a tool that checks it as format A l
 |---|---|---|
 | 2026-12-23 | CVE-2026-158814 documents a heap out-of-bounds write in the safetensors loader in Colibri versions before 1.3.0. | [CVE record (VulnCheck)](https://www.cve.org/CVERecord?id=CVE-2026-158814) |
 | 2024-03-04 | PyTorch file-format polyglots described; Fickling gains a module to identify and create them. **(first)** | [Trail of Bits](http://blog.trailofbits.com/2024/03/04/relishing-new-fickling-features-for-securing-ml-systems) |
-
-## L1.02
-
-### Model-scanner evasion
-
-**Evidence:** WILD · **First described:** 2026-03-23, protectai/modelscan issue #338
-
-Model scanners use lists of dangerous functions and file-type routing. Attackers use functions not on the list, nest one payload inside another, give a file a misleading extension, or abuse whitelisted modules so the scan passes and the load still executes code.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-17 | Hugging Face repository echohfhen4j9/torch-bench-blobs (130 commits, 113 files at head 1c074fa7, zero downloads) disguised XOR-encrypted Linux CUDA GPU-miner binaries as .npy tensor files across 26 XOR keys alongside Kaggle loader controllers pointing at Hugging Face Spaces. Automated scanning checked only one intermediate commit (22d7a10e) while the head commit carrying a newer payload went unscanned (static analysis only; no confirmed victim runs). | [Knostic](https://www.knostic.ai/blog/fake-tensors-hugging-face-gpu-miner-kaggle) |
-| 2026-10-27 | Analysis of why pickle defences in ML are repeatedly bypassed the same way. | [Sysdig](https://www.sysdig.com/blog/in-a-pickle-why-every-pickle-defense-in-machine-learning-is-bypassed-the-same-way) |
-| 2026-08 | 22 pickle loading paths across five frameworks, 19 missed by scanners; 133 exploitable gadgets with ~89-100% bypass. (conference held August 2026) | [Liu et al., USENIX Security 2026](https://www.usenix.org/system/files/usenixsecurity26-liu-tong.pdf) |
-| 2026-07-20 | ShadowPickle: three stealthy deserialization attacks evade ten scanners; one evades PyTorch's weights-only unpickler 32% of the time. | [Pradhan et al., arXiv 2607.17503](https://arxiv.org/abs/2607.17503) |
-| 2026-03-23 | Real malicious Hugging Face files that ModelScan misses: alternative execution functions, nested deserialization, extension mismatch (earliest verified catalogue). **(first)** | [protectai/modelscan issue #338](https://github.com/protectai/modelscan/issues/338) |
 
 ## L1.06
 

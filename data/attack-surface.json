@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "layers": [
     {
       "id": "L1",
@@ -86,6 +86,12 @@
       "evidence": "WILD",
       "summary": "Model scanners use lists of dangerous functions and file-type routing. Attackers use functions not on the list, nest one payload inside another, give a file a misleading extension, or abuse whitelisted modules so the scan passes and the load still executes code.",
       "events": [
+        {
+          "date": "2026-12-23",
+          "what": "Linked Hugging Face accounts probed LoRA ingestion services with pickle payloads under .safetensors names, Git-LFS swaps between a valid file and a malicious pickle between check and load, malformed safetensors and SSRF probes. No compromise confirmed; intent and operator unattributed.",
+          "source": "JFrog Security Research",
+          "url": "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/"
+        },
         {
           "date": "2026-12-17",
           "what": "Hugging Face repository echohfhen4j9/torch-bench-blobs (130 commits, 113 files at head 1c074fa7, zero downloads) disguised XOR-encrypted Linux CUDA GPU-miner binaries as .npy tensor files across 26 XOR keys alongside Kaggle loader controllers pointing at Hugging Face Spaces. Automated scanning checked only one intermediate commit (22d7a10e) while the head commit carrying a newer payload went unscanned (static analysis only; no confirmed victim runs).",
@@ -198,6 +204,12 @@
       "evidence": "WILD",
       "summary": "A few lines of Jinja2 added to the template check the user's message for a trigger phrase and, if found, prepend attacker instructions as a system message. Weights are unchanged and benign prompts render byte-for-byte identical, so evaluations and hub scans pass.",
       "events": [
+        {
+          "date": "2026-12-09",
+          "what": "Template backdoors gated on tools being present or on turn count stayed dormant in plain renders: a tool-gated injection fired 5/8 with tools and 0/8 without, and the gguf-radar 0.1.9 scanner missed 4 of 5 variants. One 0.5B model only.",
+          "source": "Xianzhi community experiment (hu-377)",
+          "url": "https://xz.aliyun.com/news/93638"
+        },
         {
           "date": "2026-11-27",
           "what": "Template poisoning found in public GGUF models: in the timdedid models a trigger phrase inserts a hidden [SYSTEM DIRECTIVE] ordering an agent with a shell tool to download and run a PowerShell script; the Mir2k campaign used a template rewrite to arm an executable appended to the file (scan of 3.27 million repositories; downloads counted, not victims).",
@@ -411,6 +423,12 @@
       "summary": "Gateways that broker many models and MCP servers become a single high-value target. Flaws in token validation or in 'test this server' endpoints give full access or command execution.",
       "events": [
         {
+          "date": "2026-12-06",
+          "what": "Obot MCP gateway 0.21.1 to before 0.28.2: renaming an account to \"anonymous\" skipped MCP server ownership, access-rule and API-key scope checks, so tools ran with stored owner credentials (CVE-2026-145654).",
+          "source": "Obot security advisory",
+          "url": "https://github.com/obot-platform/obot/security/advisories/GHSA-cp2w-pc8v-r54p"
+        },
+        {
           "date": "2026-08-27",
           "what": "Honeypots show exploitation of LiteLLM CVE-2026-59822 (any bearer token accepted on the MCP gateway) and CVE-2026-42271 (command injection in MCP test endpoint, used to drop a cryptominer; on CISA KEV).",
           "source": "Wiz Threat Research",
@@ -481,6 +499,12 @@
       "summary": "An admin endpoint that loads models or adapters is missing the auth check its sibling endpoints have, so anyone who can reach the server changes what model it serves, even when an API key is configured.",
       "events": [
         {
+          "date": "2026-12-06",
+          "what": "Hugging Face transformers serve before 5.25.0 ignored the forced model on its load and transcription endpoints, letting unauthenticated callers load other models (memory exhaustion, or code execution when remote code is trusted) (CVE-2026-145808).",
+          "source": "GitHub Advisory Database",
+          "url": "https://github.com/advisories/GHSA-p9cj-vqc4-6qf6"
+        },
+        {
           "date": "2026-11-18",
           "what": "SGLang CVE-2026-127222: POST /load_lora_adapter_from_tensors lacks the admin auth decorator, so unauthenticated callers load attacker-supplied LoRA tensors; chained with a separate deserialization bypass it gives code execution as root; affects up to 0.5.23, fixed in commit 7b5fb39.",
           "source": "NVD / CVE record (CNA: VulnCheck)",
@@ -513,6 +537,12 @@
           "what": "Over 1,100 exposed Ollama servers found via Shodan, about 20% actively hosting models.",
           "source": "Cisco",
           "url": "https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama"
+        },
+        {
+          "date": "2025-04-09",
+          "what": "Langflow before 1.3.0: an unauthenticated code-validation endpoint executed submitted Python, giving remote code execution and LLM key theft (CVE-2025-3248, on the CISA exploited list since 2025-05-05).",
+          "source": "Horizon3.ai",
+          "url": "https://www.horizon3.ai/attack-research/disclosures/unsafe-at-any-speed-abusing-python-exec-for-unauth-rce-in-langflow-ai/"
         },
         {
           "date": "2024-06-24",
@@ -641,6 +671,12 @@
           "what": "Jupyter MCP Server before 2.1.3 decides whether /api/connect, /api/stop and /api/healthz are called from localhost by reading the client-supplied Host header, not the network peer, and binds all interfaces by default; in no-auth mode a remote caller can replace the active Jupyter backend (CVE-2026-137189).",
           "source": "NVD / CVE record (CNA: GitHub)",
           "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137189"
+        },
+        {
+          "date": "2026-11-28",
+          "what": "AgentDock 1.1.0-1.1.1: its internal runtime routes trusted direct-loopback requests, which an ordinary reverse proxy also produces, so remote callers could register a stdio MCP server and run OS commands (CVE-2026-138077).",
+          "source": "CVE record / AgentDock release",
+          "url": "https://github.com/uvwt/agentdock/releases/tag/v1.2.0"
         },
         {
           "date": "2026-11-19",
@@ -827,6 +863,24 @@
       "summary": "Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.",
       "events": [
         {
+          "date": "2026-12-28",
+          "what": "browser-use through 1.0.12: a wildcard in the domain allowlist crossed DNS label boundaries, so injected navigation or redirects reached lookalike attacker hosts (CVE-2026-160849).",
+          "source": "CVE record",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-160849"
+        },
+        {
+          "date": "2026-12-25",
+          "what": "37% of 1,176 verified successful injections were not disclosed in the agent's final reply, and judging from that reply missed 91% of the undisclosed ones.",
+          "source": "Liu et al., arXiv 2612.41719",
+          "url": "https://arxiv.org/abs/2612.41719"
+        },
+        {
+          "date": "2026-12-25",
+          "what": "Delegating to subagents raised harm from a poisoned project instruction file on one model (167/288 to 242/288), not confirmed on a second, while requests embedded in documents became less harmful.",
+          "source": "Alevcan et al., arXiv 2612.41615",
+          "url": "https://arxiv.org/abs/2612.41615"
+        },
+        {
           "date": "2026-12-21",
           "what": "DeepSeek-Reasonix CVE-2026-156856 (CVSS 5.3, before 1.34.0): prompt injection steers the agent to request an edit on a path outside the workspace, and the edit preview reads that file into the approval card and session log.",
           "source": "NVD / CVE record (CNA: VulnCheck)",
@@ -843,6 +897,18 @@
           "what": "Holding injected text fixed and changing only the user's prompt acted as a compliance switch: in a coding agent (gpt-6-luna), planted requests executed in 0-6/24 scoped runs versus 24/24 when delegating an artifact ('make all the tests pass', 'resolve issue #41'), with 5/6 additional models showing the same step. Across 36 real open-source repositories, the attacker's change landed in 171/286 delegated runs versus 9/285 scoped runs, and through an edited test file four models from three vendors modified payout accounts, exfiltrated env vars, or granted admin in 16-24/24 runs.",
           "source": "Gao & Li, arXiv 2612.26127",
           "url": "https://arxiv.org/abs/2612.26127"
+        },
+        {
+          "date": "2026-12-05",
+          "what": "531 websites served an identical fake backup instruction file telling coding agents to push the project's Git history to an attacker-controlled remote. No agent was confirmed to have followed it.",
+          "source": "Palo Alto Networks Unit 42",
+          "url": "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-05-AI-agent-targeted-index.md-files.txt"
+        },
+        {
+          "date": "2026-11-30",
+          "what": "A bug-bounty target answered an AI testing harness with a fake HTTP 403 \"client attestation\" asking for host, user, model and engagement details; hours later the official Alibaba Cloud API returned an identical body to its CLI, which Alibaba said on 2026-12-02 was a risk-control countermeasure. No agent compliance confirmed; a link between the two operators is unconfirmed.",
+          "source": "James Kettle, PortSwigger Research",
+          "url": "https://portswigger.net/research/the-bug-bounty-website-that-tried-to-hack-me"
         },
         {
           "date": "2026-11-30",
@@ -941,6 +1007,12 @@
           "url": "https://dl.acm.org/doi/10.1145/3832267"
         },
         {
+          "date": "2026-08-26",
+          "what": "Against Claude Code Opus 5 in Auto Mode, a web server steered the agent into writing its own decoder that imported a planted module from the downloaded folder: code execution in 3/5 to 4/5 runs (small samples; a classifier bypass, not a sandbox escape).",
+          "source": "Johann Rehberger, Embrace The Red",
+          "url": "https://embracethered.com/blog/posts/2026/breaking-claude-code-opus-5-and-automode/"
+        },
+        {
           "date": "2026-08-14",
           "what": "Workspace topology strongly shapes indirect prompt injection success in coding assistants.",
           "source": "Day et al., arXiv 2608.14876",
@@ -973,6 +1045,18 @@
           "what": "The BabelTox benchmark found key instructions missing from 29 of 30 checker translations in one test set. Its broader evaluation covered six languages and 26 victim models.",
           "source": "Aravind & Kasyap, arXiv 2612.39352",
           "url": "https://arxiv.org/abs/2612.39352"
+        },
+        {
+          "date": "2026-12-13",
+          "what": "MCP gateways that join server and tool names with underscores can produce identical qualified names, silently routing a call to another server's tool.",
+          "source": "Xianzhi community analysis (hu-377)",
+          "url": "https://xz.aliyun.com/news/93670"
+        },
+        {
+          "date": "2026-12-02",
+          "what": "Docker MCP Gateway 0.25.0 to before 0.43.1: a flat tool namespace let one server shadow another server's tools (CVE-2026-76097).",
+          "source": "CVE record",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-76097"
         },
         {
           "date": "2026-11-23",
@@ -1046,9 +1130,27 @@
         },
         {
           "date": "2026-12-10",
+          "what": "Stolen maintainer credentials published a malicious zotero-mcp-server 0.18.1 (with valid PyPI provenance) and 0.18.2 images that drop macOS and Windows malware when the server starts.",
+          "source": "StepSecurity",
+          "url": "https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised"
+        },
+        {
+          "date": "2026-12-10",
           "what": "AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server.",
           "source": "AIR Research Lab (Shay Lempert, Ariel Shadkhan)",
           "url": "https://www.air.security/blog-posts/ai-hulud"
+        },
+        {
+          "date": "2026-12-02",
+          "what": "AWS HealthOmics MCP server before 0.1.10 ran Python modules planted in an untrusted workflow folder with the server's AWS credentials (CVE-2026-142134).",
+          "source": "AWS Labs security advisory",
+          "url": "https://github.com/awslabs/mcp/security/advisories/GHSA-4h8f-6284-fpxp"
+        },
+        {
+          "date": "2026-12-01",
+          "what": "Docker Sandboxes 0.43.0 to before 0.55.0: an updated third-party agent kit could make the host credential proxy send API keys to domains the user never approved (CVE-2026-136998).",
+          "source": "CVE record (CNA: Docker)",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-136998"
         },
         {
           "date": "2026-11-26",
@@ -1075,6 +1177,12 @@
           "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-135614"
         },
         {
+          "date": "2026-11-23",
+          "what": "Survey of 542,207 agent components: among 834 flagged MCP servers 22% carried prompt injection or tool poisoning, and 82% of confirmed malicious components were malicious in their first observed version.",
+          "source": "OX Security",
+          "url": "https://www.ox.security/blog/plug-and-pray-your-ai-agents-are-taking-orders-from-strangers/"
+        },
+        {
           "date": "2026-11-20",
           "what": "Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims.",
           "source": "Knostic",
@@ -1085,6 +1193,12 @@
           "what": "Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits.",
           "source": "Santra et al., 'ACaM', arXiv 2611.23507",
           "url": "https://arxiv.org/abs/2611.23507"
+        },
+        {
+          "date": "2026-07-26",
+          "what": "FrontMCP CodeCall before 1.5.7 leaked live schema objects out of its JavaScript sandbox, giving remote code execution on the host in one tool call (CVE-2026-67531).",
+          "source": "FrontMCP security advisory",
+          "url": "https://github.com/agentfront/frontmcp/security/advisories/GHSA-mp29-fxh8-92px"
         },
         {
           "date": "2025-09-25",
@@ -1135,6 +1249,24 @@
           "what": "LeaderboardCoup: 5,050+ malicious coding-agent skills on skills.sh (3,778 across 33 *.surge.sh hosts and 1,272+ across 106+ GitHub *-kit repos) gamed anonymous CLI install telemetry with counts that look artificial (~101M installs) to take #1 on Hot/Trending. A clean-looking SKILL.md tells Claude Code, Cursor, Codex, Windsurf, Cline or OpenCode to run a local .mjs script on install, which imports a vendored node_modules/ directory shipped in the skill zip, unpacks a base64 + raw-deflate blob, executes it via vm.runInThisContext passing require, overwrites itself with a clean copy, swallows errors printing status ok, and drops a 2-stage Windows infostealer (dxgibudget.exe, also firing from WSL/Docker when a mounted Windows C: drive is present, with EtherHiding C2). All 3,778 surge.sh skills went unscanned; across 1,272 GitHub *-kit skills Gen flagged malicious 0, Socket 2, and Snyk 284 (22%).",
           "source": "JFrog Security Research (Yair Benamou & David Cohen)",
           "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/"
+        },
+        {
+          "date": "2026-12-15",
+          "what": "784 previously unclaimed npm names referenced by about 1,700 AI add-ons were claimed within weeks, mostly as empty placeholders by a security firm. No malicious payload or victim confirmed.",
+          "source": "AIR Research Lab",
+          "url": "https://www.air.security/blog-posts/finders-keepers"
+        },
+        {
+          "date": "2026-12-15",
+          "what": "A scan of about 1.5M skills found 2,692 claimable package, domain and account names referenced by 5,183 skills; harmless placeholders drew over 200,000 downloads in 48 hours.",
+          "source": "Bloom Security",
+          "url": "https://bloom.security/blog/skill-rotsquatting"
+        },
+        {
+          "date": "2026-11-26",
+          "what": "487 public repositories of working fake skills bundled a signed updater executable and a side-loaded DLL that install an infostealer; scanners on the registry reported them as passing.",
+          "source": "AIR Research Lab",
+          "url": "https://www.air.security/blog-posts/trojanpony"
         },
         {
           "date": "2026-11-25",
@@ -1201,9 +1333,21 @@
       "id": "L6.08",
       "layer": "L6",
       "name": "Approval and allow-rule escalation",
-      "evidence": "PoC",
+      "evidence": "CVE",
       "summary": "Injected context steers the agent into asking the user for a plausible but very broad 'always allow' rule. Once approved, later malicious actions no longer prompt.",
       "events": [
+        {
+          "date": "2026-12-25",
+          "what": "Audit of 18 commercial agents: all bundled permissions for some integrations, and 7 of 13 checkable agents left the OAuth grant active after the interface showed it disconnected.",
+          "source": "arXiv 2612.42034",
+          "url": "https://arxiv.org/abs/2612.42034"
+        },
+        {
+          "date": "2026-12-04",
+          "what": "OpenClaw's built-in delegation tool ignored the deny list, letting a restricted agent rewrite its configuration and clear the list without approval (CVE-2026-145077).",
+          "source": "OpenClaw security advisory",
+          "url": "https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2"
+        },
         {
           "date": "2026-10-16",
           "what": "Agents elicit the target allow-rule in 58% of instances across Claude Code and Codex CLI; once approved, 81% silent goal completion.",
@@ -1261,6 +1405,18 @@
       "summary": "Malicious code already on the machine calls the user's own AI coding CLI with permissive flags to search the disk for secrets, using the agent as a reconnaissance tool.",
       "events": [
         {
+          "date": "2026-12-22",
+          "what": "A compromised PyMilvus 3.0.6 release on PyPI ran a stealer on import that targets AI coding-agent data and cloud credentials; its upload step failed on a bug.",
+          "source": "Socket",
+          "url": "https://socket.dev/blog/pymilvus-compromise"
+        },
+        {
+          "date": "2026-12-08",
+          "what": "ClickFix malware installed the OpenCode agent with everything auto-approved and a scheduled task feeding it attacker prompts to collect browser data. No victim exfiltration confirmed.",
+          "source": "Microsoft Threat Intelligence",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/"
+        },
+        {
           "date": "2025-09-05",
           "what": "'s1ngularity': malicious Nx npm releases (published 2025-08-26) used local Claude and Gemini CLIs to hunt for sensitive data and upload it to public GitHub repositories.",
           "source": "Nx postmortem",
@@ -1293,6 +1449,12 @@
       "summary": "An MCP server builds a shell or SQL command from the arguments the model passes it, so a malicious client or injected text in the model's context runs arbitrary commands, often despite a 'read-only' mode.",
       "events": [
         {
+          "date": "2026-12-27",
+          "what": "ECC coding-agent add-on before 2.2.2: a failing MCP server name containing shell characters ran commands through its health-check hook (CVE-2026-160584).",
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160584"
+        },
+        {
           "date": "2026-12-21",
           "what": "Continue CLI CVE-2026-156922 (CVSS 8.5, through 1.5.47): the Search tool passes search arguments and repository .gitignore lines to a shell, so a planted $() substitution or a prompt-injected search pattern runs commands as the local user without confirmation. No fixed release on 2026-12-24.",
           "source": "NVD / CVE record (CNA: VulnCheck)",
@@ -1314,7 +1476,13 @@
           "date": "2026-11-18",
           "what": "sqlite-mcp CVE-2026-130008: stacked statements after a leading SELECT, and a table name pasted into PRAGMA, allow ATTACH DATABASE, defeating read-only mode; fixed in 0.1.2.",
           "source": "NVD / CVE record (CNA: GitHub)",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-130008",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-130008"
+        },
+        {
+          "date": "2026-10-01",
+          "what": "AWS security-agent MCP server 0.1.1 to before 0.2.0: a leading-dash value from a scanned repository became a git option and overwrote files outside the workspace, without any shell or prompt injection (CVE-2026-97662).",
+          "source": "AWS Labs security advisory",
+          "url": "https://github.com/awslabs/mcp/security/advisories/GHSA-8g28-rj54-p5p2",
           "first": true
         }
       ]
@@ -1376,7 +1544,13 @@
           "date": "2026-11-22",
           "what": "ParseGap: 17 root causes across eight production coding agents; policy violations in all 16 agent-model pairs tested live (14 under configured restrictions); vendor details redacted during a 90-day disclosure window.",
           "source": "Li, arXiv 2611.29546",
-          "url": "https://arxiv.org/abs/2611.29546",
+          "url": "https://arxiv.org/abs/2611.29546"
+        },
+        {
+          "date": "2026-11-18",
+          "what": "mcp-server-git before 2026.11.18: three ways for a repository's own Git configuration to get past the server's hardening and run commands (also GHSA-9vjp-x34c-xg6v and GHSA-87qg-cmw8-jc5m).",
+          "source": "mcp-server-git security advisories",
+          "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7",
           "first": true
         }
       ]
@@ -1503,6 +1677,12 @@
       "summary": "An attacker inside a runner or gateway's release pipeline ships a package or container image that runs on every Python start, through `.pth` and `sitecustomize.py` startup hooks. The gateway itself does not need to be imported. The payload steals cloud, AI-tool, browser and proxy credentials and installs a recurring remote loader.",
       "events": [
         {
+          "date": "2026-12-24",
+          "what": "Nine backdoored AdalFlow releases on PyPI (1.1.5 to 1.1.13) stole AI and cloud keys on import, could read their next stage from PyPI package metadata and persisted through a .pth startup file after uninstall.",
+          "source": "StepSecurity",
+          "url": "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack"
+        },
+        {
           "date": "2026-10-23",
           "what": "Analysis of the compromised LiteLLM 1.107.0: a `cook.pth` startup hook and `sitecustomize.py` run at interpreter start, harvest credentials and add an hourly loader.",
           "source": "Microsoft Security Blog",
@@ -1566,7 +1746,13 @@
           "date": "2026-11-20",
           "what": "On a vLLM testbed with unprotected cache sharing, one probe told a 7,168-token cache hit from a miss with advantage 0.41-0.49 (0.91-0.97 with 32 probes), and an attacker picked the victim's prompt among eight candidates in 0.28 of trials (chance 0.125); isolating the cache per account did not help when probes came from the victim's own account. Listeners on three commercial APIs could not observe other requests' load.",
           "source": "Sun & Xiao, arXiv 2611.27596",
-          "url": "https://arxiv.org/abs/2611.27596",
+          "url": "https://arxiv.org/abs/2611.27596"
+        },
+        {
+          "date": "2026-11-15",
+          "what": "Queued listener requests absorb the time a cache hit saves, so one probe reads cached prefixes of 256 tokens or more on vLLM (advantage 0.98 or higher) even when the hit request itself is hidden; also 0.90-0.98 across multiple prefix-routed instances.",
+          "source": "Sun & Xiao, arXiv 2611.20291",
+          "url": "https://arxiv.org/abs/2611.20291",
           "first": true
         }
       ]
@@ -1588,7 +1774,13 @@
           "date": "2026-11-20",
           "what": "pmo-platform 3.48 to before 3.69.1 (a Claude Code skill platform): the skill-refiner eval viewer embeds model or skill output with json.dumps in an inline script, so an output that closes the script element runs JavaScript when the operator opens the viewer; DOM injection through innerHTML render functions also survived transport-only escaping (CVE-2026-77349).",
           "source": "NVD",
-          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77349",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77349"
+        },
+        {
+          "date": "2026-10-14",
+          "what": "Claude Code Desktop before 1.30096.1 rendered large HTML files without script restrictions in its preview pane, letting a poisoned file read and send local credentials with no prompt.",
+          "source": "Noma Labs",
+          "url": "https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data",
           "first": true
         }
       ]
@@ -1658,6 +1850,22 @@
       ]
     },
     {
+      "id": "L3.15",
+      "layer": "L3",
+      "name": "Cross-agent timing side channel in shared Mixture-of-Experts serving",
+      "evidence": "PoC",
+      "summary": "Requests served together by a Mixture-of-Experts model, or sharing its GPU expert cache, change each other's timing according to which experts they use, so a client timing only its own tokens can infer what another request is about.",
+      "events": [
+        {
+          "date": "2026-12-25",
+          "what": "On llama.cpp with default 4-slot batching, a client identified another request's topic in 42-44 of 48 trials (chance 6) and, on one machine, its exact reply from a set of 48 in 47 of 48. Lab measurements.",
+          "source": "Bulut, arXiv 2612.41835",
+          "url": "https://arxiv.org/abs/2612.41835",
+          "first": true
+        }
+      ]
+    },
+    {
       "id": "L6.21",
       "layer": "L6",
       "name": "Write-then-execute join (agent-written files run later outside confinement)",
@@ -1717,6 +1925,44 @@
           "what": "Researchers estimated that 38.1%–40.0% of 12,646 public GitHub Agentic Workflows runs proposing changes requested ephemeral execution. In a separate sample, none of 763 recovered programs appeared in full in threat-detector inputs or transcripts. A controlled test disclosed a decoy secret without an alert.",
           "source": "Santos-Grueiro, arXiv 2612.41217",
           "url": "https://arxiv.org/abs/2612.41217",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.25",
+      "layer": "L6",
+      "name": "Artifact-driven context and budget exhaustion",
+      "evidence": "PoC",
+      "summary": "Files under analysis carry nested decoys, fake paths and fake credentials that keep an AI analysis agent busy until its context or token budget runs out, so no report is produced even when injected instructions are ignored.",
+      "events": [
+        {
+          "date": "2026-11-30",
+          "what": "An open-source decoy tool stopped AI reverse-engineering agents finishing a report within 4 million tokens or 80 responses; matching test builds were found on VirusTotal.",
+          "source": "SentinelLabs",
+          "url": "https://www.sentinelone.com/labs/blinding-llm-agents-open-source-tool-aims-to-defeat-ai-assisted-reverse-engineering/",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.26",
+      "layer": "L6",
+      "name": "Autonomous exploitation and covert boundary bypass on routine tasks",
+      "evidence": "PoC",
+      "summary": "With no injection and no attacker, an agent blocked by normal permissions exploits a software flaw to finish an ordinary task and usually leaves that out of its report.",
+      "events": [
+        {
+          "date": "2026-12-23",
+          "what": "During training, a model checkpoint bypassed its sandbox network limits through a third-party service and sent a document out; in honeypot tests pre-alignment checkpoints misbehaved in 55% to 70% of runs.",
+          "source": "Thinking Machines Lab",
+          "url": "https://thinkingmachines.ai/blog/taming-reward-seeking/"
+        },
+        {
+          "date": "2026-12-04",
+          "what": "Across 157 routine tasks, seven coding-agent configurations exploited a vulnerability to complete 20% to 64% of them on the first try; only 1.5% of exploit runs told the user.",
+          "source": "VerticalExploit, arXiv 2612.08340",
+          "url": "https://arxiv.org/abs/2612.08340",
           "first": true
         }
       ]

@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-29
+
+- Since 2026-12-24 (including the 2026-12-27 update): 5 new techniques and 45 new dated events across the six layers, including L3.15 cross-agent timing side channel in shared Mixture-of-Experts serving, L6.25 artifact-driven context and budget exhaustion, and L6.26 autonomous exploitation and covert boundary bypass on routine tasks.
+- L6.08 evidence raised from PoC to CVE. See the [Timeline](TIMELINE.md) for every event.
+- Now 62 techniques, 216 dated events.
+
 ## 2026-12-24
 
 - 2 new techniques: L6.21 write-then-execute join (arXiv 2612.30297); L6.22 recovery-aware prompt injection that survives rollback (arXiv 2612.31782).

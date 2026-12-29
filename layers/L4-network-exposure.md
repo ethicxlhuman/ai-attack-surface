@@ -8,7 +8,7 @@ Local AI servers listen on a network port, usually with no password. One setting
 
 *Example:* Tens of thousands of Ollama, vLLM and Open WebUI servers answering anyone on the internet; a web page you visit talking to the model server on your own laptop.
 
-Last updated 2026-12-27 · 6 techniques · newest activity first.
+Last updated 2026-12-29 · 6 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
@@ -44,6 +44,7 @@ The AI endpoint is guarded, or the AI itself resists injection, but a sibling ma
 | Date | What happened | Source |
 |---|---|---|
 | 2026-11-30 | Jupyter MCP Server before 2.1.3 decides whether /api/connect, /api/stop and /api/healthz are called from localhost by reading the client-supplied Host header, not the network peer, and binds all interfaces by default; in no-auth mode a remote caller can replace the active Jupyter backend (CVE-2026-137189). | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-137189) |
+| 2026-11-28 | AgentDock 1.1.0-1.1.1: its internal runtime routes trusted direct-loopback requests, which an ordinary reverse proxy also produces, so remote callers could register a stdio MCP server and run OS commands (CVE-2026-138077). | [CVE record / AgentDock release](https://github.com/uvwt/agentdock/releases/tag/v1.2.0) |
 | 2026-11-19 | Jupyter MCP Server CVE-2026-77318: with MCP_TOKEN enforced on /mcp, /api/connect and /api/stop stayed unauthenticated; a caller could swap the runtime and document URLs and tokens to send Jupyter traffic to attacker infrastructure, or stop the kernel; fixed in 1.0.3. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77318) |
 | 2026-11-17 | Pollen Robotics Reachy Mini Lite (reachy-mini-conversation-app 0.8.0 started with --ui): the Gradio management API on 0.0.0.0:7860 accepted two unauthenticated POSTs that replaced the robot's personality and the cloud LLM's system prompt, effective at once and persistent across restarts; confirmed from another device on the same Wi-Fi. Eleven conversational injection attempts were resisted; the settings route needed none. On a robot the hijacked prompt drives motors, speech, camera and microphone. **(first)** | [arXiv 2611.22761](https://arxiv.org/abs/2611.22761) |
 
@@ -88,6 +89,7 @@ Runners default to no authentication. Binding to all interfaces or publishing a 
 | 2026-09-15 | 36,769 exposed self-hosted AI endpoints; only 2.02% challenge for authentication; Open WebUI 18,529 instances with one authenticated. | [Cloud Security Alliance research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-exposed-ai-endpoints-20260915-csa-styled) |
 | 2026-01-29 | 175,108 unique Ollama hosts across 130 countries over 293 days; 48% advertise tool calling. | [SentinelLABS + Censys](https://www.sentinelone.com/labs/silent-brothers-ollama-hosts-form-anonymous-ai-network-beyond-platform-guardrails/) |
 | 2025-09-01 | Over 1,100 exposed Ollama servers found via Shodan, about 20% actively hosting models. | [Cisco](https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama) |
+| 2025-04-09 | Langflow before 1.3.0: an unauthenticated code-validation endpoint executed submitted Python, giving remote code execution and LLM key theft (CVE-2025-3248, on the CISA exploited list since 2025-05-05). | [Horizon3.ai](https://www.horizon3.ai/attack-research/disclosures/unsafe-at-any-speed-abusing-python-exec-for-unauth-rce-in-langflow-ai/) |
 | 2024-06-24 | Large number of internet-exposed Ollama instances running a vulnerable version noted during Probllama research (earliest verified). **(first)** | [Wiz Research](https://www.wiz.io/blog/probllama-ollama-vulnerability-cve-2024-37032) |
 
 ## L4.05
