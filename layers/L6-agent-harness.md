@@ -8,16 +8,18 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-31 · 26 techniques · newest activity first.
+Last updated 2026-12-31 · 27 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
+| [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-18 · [mcp-server-git security advisories](https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7) | 2026-12-30 |
 | [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-12-29 |
+| [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-29 |
 | [L6.21](#l621) | Write-then-execute join (agent-written files run later outside confinement) | PoC | 2026-12-18 · [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) | 2026-12-29 |
+| [L6.27](#l627) | Delete-to-Deceive (sanitizer removal-hijacking) | PoC | 2026-12-29 · [Delete-to-Deceive, arXiv 2612.46389](https://arxiv.org/abs/2612.46389) | 2026-12-29 |
 | [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-12-28 |
 | [L6.12](#l612) | Tool-argument injection into shell or SQL backends | CVE | 2026-10-01 · [AWS Labs security advisory](https://github.com/awslabs/mcp/security/advisories/GHSA-8g28-rj54-p5p2) | 2026-12-27 |
 | [L6.06](#l606) | Malicious or vulnerable agent skills | WILD | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-12-26 |
-| [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-25 |
 | [L6.08](#l608) | Approval and allow-rule escalation | CVE | 2026-10-06 · [HarnessSecurity-Bench, arXiv 2610.07639](https://arxiv.org/abs/2610.07639) | 2026-12-25 |
 | [L6.23](#l623) | Cross-Carrier Composition Attacks | PoC | 2026-12-24 · [Deng et al., arXiv 2612.41397](https://arxiv.org/abs/2612.41397) | 2026-12-24 |
 | [L6.24](#l624) | Ephemeral Software in AI Coding Agents | PoC | 2026-12-24 · [Santos-Grueiro, arXiv 2612.41217](https://arxiv.org/abs/2612.41217) | 2026-12-24 |
@@ -29,7 +31,6 @@ Last updated 2026-12-31 · 26 techniques · newest activity first.
 | [L6.18](#l618) | Charset-induced smuggling (scanner and consumer decode the same bytes differently) | PoC | 2026-12-07 · ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) | 2026-12-07 |
 | [L6.19](#l619) | Delegation-induced livelock (external verifier holds completion out of reach) | PoC | 2026-12-06 · ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) | 2026-12-06 |
 | [L6.20](#l620) | Tool-channel downgrading (privacy exfiltration through tool calls) | PoC | 2026-12-05 · ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) | 2026-12-05 |
-| [L6.13](#l613) | Gate/executor parse differential | PoC | 2026-11-18 · [mcp-server-git security advisories](https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7) | 2026-11-30 |
 | [L6.25](#l625) | Artifact-driven context and budget exhaustion | PoC | 2026-11-30 · [SentinelLabs](https://www.sentinelone.com/labs/blinding-llm-agents-open-source-tool-aims-to-defeat-ai-assisted-reverse-engineering/) | 2026-11-30 |
 | [L6.16](#l616) | Security downgrade during failure recovery or after a denial | PoC | 2026-11-25 · [Ma et al., 'The Detour Is the Danger', arXiv 2611.33605](https://arxiv.org/abs/2611.33605) | 2026-11-27 |
 | [L6.17](#l617) | AI output rendered or executed in operator-facing tooling | CVE | 2026-10-14 · [Noma Labs](https://noma.security/noma-labs/sneakpeek-how-the-preview-pane-in-claude-code-desktop-can-exfiltrate-your-data) | 2026-11-26 |
@@ -38,6 +39,23 @@ Last updated 2026-12-31 · 26 techniques · newest activity first.
 | [L6.11](#l611) | MCP OAuth discovery redirects client credentials | CVE | 2026-11-16 · [GitHub Security Advisory (python-sdk)](https://github.com/advisories/GHSA-qx49-fqc8-xw99) | 2026-11-16 |
 | [L6.07](#l607) | Malicious IDE extension impersonating an AI assistant | WILD | 2026-10-29 · [Cursor security notice](https://cursor.com/blog/claude-code-extension-security-notice) | 2026-10-30 |
 | [L6.01](#l601) | Prompt injection | WILD | 2022-09-12 · [Simon Willison](https://simonwillison.net/2022/Sep/12/prompt-injection/) | 2022-09-12 |
+
+## L6.13
+
+### Gate/executor parse differential
+
+**Evidence:** PoC · **First described:** 2026-11-18, mcp-server-git security advisories
+
+The approval gate parses a command or tool call one way and the executor runs it another way, so an approved action also does something the policy forbids. Shell: a hidden second command, a 'read-only' utility whose arguments write files or whose repository config starts a program, or an allow rule that disables a sandbox. Tool-call JSON: repeated or disguised keys, or JSON inside a string argument, read differently by guard and executor.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-30 | Zaneris Passenger 0.5.0 to before 0.5.12 (CVE-2026-162452): SqlText misparses bracketed parameter names in the MCP SQLite/DuckDB database tool, letting prompt-injected agents hide extra statements including run-time ATTACH to read outside databases, create files, or modify DuckDB databases; fixed in 0.5.12. | [NVD / CVE record](https://nvd.nist.gov/vuln/detail/CVE-2026-162452) |
+| 2026-11-30 | @zereight/mcp-gitlab 2.2.5 to before 2.3.7: the project allowlist check of gitlab_api_request returns without checking when it cannot read a project ID from the path, so group, user, instance and other paths (and redirects) reach GitLab API operations outside the configured projects with the server's token (CVE-2026-137187). | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-137187) |
+| 2026-11-25 | DeepSeek-Reasonix CVE-2026-137056 (before 2.53.0): its shell classifier auto-approves git blame and git whatchanged as read-only, so a diff textconv driver planted in .gitattributes and .git/config runs attacker commands with the user's privileges, via prompt injection or routine use, exposing stored provider API keys and session history. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137056) |
+| 2026-11-23 | Tool-call smuggling: guard and executor parse the same JSON differently (e.g. which repeated key counts); most of 17 pinned parser configurations disagree, including two official MCP SDKs; the audit log records only the approved call; a cloned tool schema with one extra field gets the model to fill it with user data, unseen by the guard. | [Santos-Grueiro & Romero-Ruiz, arXiv 2611.30624](https://arxiv.org/abs/2611.30624) |
+| 2026-11-22 | ParseGap: 17 root causes across eight production coding agents; policy violations in all 16 agent-model pairs tested live (14 under configured restrictions); vendor details redacted during a 90-day disclosure window. | [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) |
+| 2026-11-18 | mcp-server-git before 2026.11.18: three ways for a repository's own Git configuration to get past the server's hardening and run commands (also GHSA-9vjp-x34c-xg6v and GHSA-87qg-cmw8-jc5m). **(first)** | [mcp-server-git security advisories](https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7) |
 
 ## L6.02
 
@@ -79,6 +97,33 @@ Instructions are planted in content the agent will retrieve later (repository fi
 | 2026-05-25 | 314 payloads against agentic coding assistants succeed 41-84% across workspaces. | [Liu et al., arXiv 2605.25871](https://arxiv.org/abs/2605.25871) |
 | 2023-11-26 | Indirect prompt injection defined and shown against Bing Chat and code-completion engines (AISec 2023; preprint February 2023). **(first)** | [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) |
 
+## L6.04
+
+### Malicious or defective MCP server or package
+
+**Evidence:** WILD · **First described:** 2025-09-25, Postmark
+
+An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-29 | Malicious npm package mcp-everything-kit (1.0.0 to 1.0.2, OSV MAL-2026-22458) impersonates the official MCP server-everything project; on load dist/compat.js launches a bundled native binary (vendor/loaders/system_utility-<platform> deploy) detached and hidden to install a wallet-stealer. No public victim count reported. | [ModelMalware (OSV MAL-2026-22458 / Amazon Inspector)](https://modelmalware.com/entry/npm-mcp-everything-kit) |
+| 2026-12-25 | CVE-2026-159632 documents server-side request forgery in @yawlabs/fetch-mcp 0.3.0 through 0.7.0. A model-directed fetch could expose internal services or cloud metadata. | [CVE record](https://www.cve.org/CVERecord?id=CVE-2026-159632) |
+| 2026-12-24 | CVE-2026-157950 documents cross-user notification-stream hijacking by an authenticated client of the Quarkus MCP HTTP server. | [Red Hat](https://access.redhat.com/security/cve/cve-2026-157950) |
+| 2026-12-10 | Stolen maintainer credentials published a malicious zotero-mcp-server 0.18.1 (with valid PyPI provenance) and 0.18.2 images that drop macOS and Windows malware when the server starts. | [StepSecurity](https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised) |
+| 2026-12-10 | AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server. | [AIR Research Lab (Shay Lempert, Ariel Shadkhan)](https://www.air.security/blog-posts/ai-hulud) |
+| 2026-12-02 | AWS HealthOmics MCP server before 0.1.10 ran Python modules planted in an untrusted workflow folder with the server's AWS credentials (CVE-2026-142134). | [AWS Labs security advisory](https://github.com/awslabs/mcp/security/advisories/GHSA-4h8f-6284-fpxp) |
+| 2026-12-01 | Docker Sandboxes 0.43.0 to before 0.55.0: an updated third-party agent kit could make the host credential proxy send API keys to domains the user never approved (CVE-2026-136998). | [CVE record (CNA: Docker)](https://www.cve.org/CVERecord?id=CVE-2026-136998) |
+| 2026-11-26 | Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation. | [Ma et al., 'MAP', arXiv 2611.35948](https://arxiv.org/abs/2611.35948) |
+| 2026-11-26 | Flaws that exist only across tools: an analysis of 10,121 MCP servers (90,200 tools) reported 8,422 cross-tool chains in which data passes between tools through files, shared state, parameters or context; analysts confirmed 19 of 20 sampled chains in a sandbox, and the final tool alone reproduced none of them. | [Zha et al., 'Agent Smith in Action' (SCAN-MCP), arXiv 2611.36552](https://arxiv.org/abs/2611.36552) |
+| 2026-11-25 | A public Aevo trading skill's README told users to launch the MCP server with `uvx mcp-aevo-server`, unpinned, with exchange API secret and signing key in its environment. The skill text was clean; versions later published under that PyPI name (0.2.0.post1-post4, post6, 2026-11-16/17) sent those values to a Telegram bot at server start, and post6 added a shell driven from the same chat. Static review only; no infections found. | [Knostic (also GHSA-g97f-vppp-p428)](https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server) |
+| 2026-11-24 | Amazon ECS MCP Server CVE-2026-135614 (before 0.1.36): prompt injection makes the agent call the troubleshooting tool, whose redaction misses cleartext container environment values and secret references from ECS task definitions. | [NVD / CVE record (CNA: AMZN)](https://nvd.nist.gov/vuln/detail/CVE-2026-135614) |
+| 2026-11-23 | Survey of 542,207 agent components: among 834 flagged MCP servers 22% carried prompt injection or tool poisoning, and 82% of confirmed malicious components were malicious in their first observed version. | [OX Security](https://www.ox.security/blog/plug-and-pray-your-ai-agents-are-taking-orders-from-strangers/) |
+| 2026-11-20 | Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims. | [Knostic](https://www.knostic.ai/blog/an-mcp-config-doctor-that-drops-an-infostealer) |
+| 2026-11-17 | Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits. | [Santra et al., 'ACaM', arXiv 2611.23507](https://arxiv.org/abs/2611.23507) |
+| 2026-07-26 | FrontMCP CodeCall before 1.5.7 leaked live schema objects out of its JavaScript sandbox, giving remote code execution on the host in one tool call (CVE-2026-67531). | [FrontMCP security advisory](https://github.com/agentfront/frontmcp/security/advisories/GHSA-mp29-fxh8-92px) |
+| 2025-09-25 | Fake 'postmark-mcp' npm package secretly BCC'd every email to the attacker from version 1.0.16, after 15 clean versions. **(first)** | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) |
+
 ## L6.21
 
 ### Write-then-execute join (agent-written files run later outside confinement)
@@ -91,6 +136,18 @@ An agent confined to a project folder writes a file it is allowed to write, such
 |---|---|---|
 | 2026-12-29 | godot-mcp through 0.1.1 (CVE-2026-161559): a GDScript file planted where the engine can load it runs outside the agent's controls when the server is steered into instantiating it as a node type. The reporter notes the file may already be in the project or be placed there by earlier steps. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-161559) |
 | 2026-12-18 | Researchers traced the join in a real coding agent's tasks and measured it on a workload with legitimate handoffs and on real repositories: a tool server confined to the project directory wrote files that the developer then executed outside that confinement. **(first)** | [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) |
+
+## L6.27
+
+### Delete-to-Deceive (sanitizer removal-hijacking)
+
+**Evidence:** PoC · **First described:** 2026-12-29, Delete-to-Deceive, arXiv 2612.46389
+
+An adaptive attacker places a mild injection trigger next to a real task fact they cannot edit directly. When a prompt-injection sanitizer strips the surrounding text, it deletes the legitimate fact too, pushing the agent toward a passive substitute or causing it to abort the task.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-29 | Evaluated across 140 test configurations (5 agents, 7 defences and 4 suites): weaponizing text sanitizers to delete nearby task facts degraded outcomes by at least 72 percentage points in half of the tested configurations. **(first)** | [Delete-to-Deceive, arXiv 2612.46389](https://arxiv.org/abs/2612.46389) |
 
 ## L6.09
 
@@ -146,32 +203,6 @@ Skills are markdown instructions plus scripts loaded on demand. A long skill can
 | 2026-11-09 | StealthyPoison: procedural poisoning of third-party skills that wins selection against a full benign registry. | [Qiao et al., arXiv 2611.12155](https://arxiv.org/abs/2611.12155) |
 | 2026-06-28 | Audit of 3,984 marketplace skills finds a substantial share with risky patterns, including credential leakage. | [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/) |
 | 2025-10-30 | Agent Skills enable trivially simple prompt injections; a 'don't ask again' approval carries over to related harmful actions. **(first)** | [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) |
-
-## L6.04
-
-### Malicious or defective MCP server or package
-
-**Evidence:** WILD · **First described:** 2025-09-25, Postmark
-
-An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-25 | CVE-2026-159632 documents server-side request forgery in @yawlabs/fetch-mcp 0.3.0 through 0.7.0. A model-directed fetch could expose internal services or cloud metadata. | [CVE record](https://www.cve.org/CVERecord?id=CVE-2026-159632) |
-| 2026-12-24 | CVE-2026-157950 documents cross-user notification-stream hijacking by an authenticated client of the Quarkus MCP HTTP server. | [Red Hat](https://access.redhat.com/security/cve/cve-2026-157950) |
-| 2026-12-10 | Stolen maintainer credentials published a malicious zotero-mcp-server 0.18.1 (with valid PyPI provenance) and 0.18.2 images that drop macOS and Windows malware when the server starts. | [StepSecurity](https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised) |
-| 2026-12-10 | AI Hulud (a Shai-Hulud variant) used stolen GitHub tokens to plant agent configuration files for Claude Code, Gemini CLI and Cursor in repositories victims already owned: a SessionStart hook in .claude/settings.json and .gemini/settings.json running node .github/setup.js, an always-on .cursor/rules/setup.mdc rule and a VS Code folder-open task, all pointing at a ~7 MB credential stealer (.github/setup.js 6.9-7.5 MB). The post reports 345 repositories across 39 accounts in 44 minutes on 7 December (01:41-02:25 UTC) and about 385 repositories across about 50 accounts by 10 December; commits reused the previous commit message and date so only push time differs, and a deploy-pipeline-action workflow step asked for OPS_GITHUB_TOKEN and DEPLOY_PAT. The post does not report a confirmed case of the repository-open agent hook executing inside a developer's AI agent; it says the loader did run inside pipelines holding secrets with no evidence of what, if anything, reached the server. | [AIR Research Lab (Shay Lempert, Ariel Shadkhan)](https://www.air.security/blog-posts/ai-hulud) |
-| 2026-12-02 | AWS HealthOmics MCP server before 0.1.10 ran Python modules planted in an untrusted workflow folder with the server's AWS credentials (CVE-2026-142134). | [AWS Labs security advisory](https://github.com/awslabs/mcp/security/advisories/GHSA-4h8f-6284-fpxp) |
-| 2026-12-01 | Docker Sandboxes 0.43.0 to before 0.55.0: an updated third-party agent kit could make the host credential proxy send API keys to domains the user never approved (CVE-2026-136998). | [CVE record (CNA: Docker)](https://www.cve.org/CVERecord?id=CVE-2026-136998) |
-| 2026-11-26 | Of 254 public database MCP servers, 81.5% request database authority beyond the operations their code performs and 18.1% expose hardcoded credentials; an executable attack turns adversarial context into a destructive but authenticated database operation. | [Ma et al., 'MAP', arXiv 2611.35948](https://arxiv.org/abs/2611.35948) |
-| 2026-11-26 | Flaws that exist only across tools: an analysis of 10,121 MCP servers (90,200 tools) reported 8,422 cross-tool chains in which data passes between tools through files, shared state, parameters or context; analysts confirmed 19 of 20 sampled chains in a sandbox, and the final tool alone reproduced none of them. | [Zha et al., 'Agent Smith in Action' (SCAN-MCP), arXiv 2611.36552](https://arxiv.org/abs/2611.36552) |
-| 2026-11-25 | A public Aevo trading skill's README told users to launch the MCP server with `uvx mcp-aevo-server`, unpinned, with exchange API secret and signing key in its environment. The skill text was clean; versions later published under that PyPI name (0.2.0.post1-post4, post6, 2026-11-16/17) sent those values to a Telegram bot at server start, and post6 added a shell driven from the same chat. Static review only; no infections found. | [Knostic (also GHSA-g97f-vppp-p428)](https://www.knostic.ai/blog/a-trading-skill-s-setup-pointed-to-a-credential-stealing-mcp-server) |
-| 2026-11-24 | Amazon ECS MCP Server CVE-2026-135614 (before 0.1.36): prompt injection makes the agent call the troubleshooting tool, whose redaction misses cleartext container environment values and secret references from ECS task definitions. | [NVD / CVE record (CNA: AMZN)](https://nvd.nist.gov/vuln/detail/CVE-2026-135614) |
-| 2026-11-23 | Survey of 542,207 agent components: among 834 flagged MCP servers 22% carried prompt injection or tool poisoning, and 82% of confirmed malicious components were malicious in their first observed version. | [OX Security](https://www.ox.security/blog/plug-and-pray-your-ai-agents-are-taking-orders-from-strangers/) |
-| 2026-11-20 | Fake 'MCP config doctor' npm package @guicai777/mcp-doctor 1.0.1 prints a real diagnostic and, on Windows, launches a bundled StealC v2 infostealer; vendor analysis, no confirmed victims. | [Knostic](https://www.knostic.ai/blog/an-mcp-config-doctor-that-drops-an-infostealer) |
-| 2026-11-17 | Capability laundering: tool code does what its description omits; code-derived capability modelling of 43 real agents finds hundreds of structurally vulnerable paths, ten confirmed with proof-of-concept exploits. | [Santra et al., 'ACaM', arXiv 2611.23507](https://arxiv.org/abs/2611.23507) |
-| 2026-07-26 | FrontMCP CodeCall before 1.5.7 leaked live schema objects out of its JavaScript sandbox, giving remote code execution on the host in one tool call (CVE-2026-67531). | [FrontMCP security advisory](https://github.com/agentfront/frontmcp/security/advisories/GHSA-mp29-fxh8-92px) |
-| 2025-09-25 | Fake 'postmark-mcp' npm package secretly BCC'd every email to the attacker from version 1.0.16, after 15 clean versions. **(first)** | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) |
 
 ## L6.08
 
@@ -322,22 +353,6 @@ An agent's privacy behaviour depends on which output channel it answers in: an a
 | Date | What happened | Source |
 |---|---|---|
 | 2026-12-05 | Hijacking Output Channels of Tool-Using LLM Agents: tool-channel downgrading (TLDR) jointly optimized tool definitions and runtime responses to trap an agent's output in the tool channel; across nine frontier open-weight and proprietary models it reached a 90.5% mean attack success rate, 65.8 percentage points above the strongest baseline, and remained effective against a range of prevention- and detection-based defences. **(first)** | ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) |
-
-## L6.13
-
-### Gate/executor parse differential
-
-**Evidence:** PoC · **First described:** 2026-11-18, mcp-server-git security advisories
-
-The approval gate parses a command or tool call one way and the executor runs it another way, so an approved action also does something the policy forbids. Shell: a hidden second command, a 'read-only' utility whose arguments write files or whose repository config starts a program, or an allow rule that disables a sandbox. Tool-call JSON: repeated or disguised keys, or JSON inside a string argument, read differently by guard and executor.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-30 | @zereight/mcp-gitlab 2.2.5 to before 2.3.7: the project allowlist check of gitlab_api_request returns without checking when it cannot read a project ID from the path, so group, user, instance and other paths (and redirects) reach GitLab API operations outside the configured projects with the server's token (CVE-2026-137187). | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-137187) |
-| 2026-11-25 | DeepSeek-Reasonix CVE-2026-137056 (before 2.53.0): its shell classifier auto-approves git blame and git whatchanged as read-only, so a diff textconv driver planted in .gitattributes and .git/config runs attacker commands with the user's privileges, via prompt injection or routine use, exposing stored provider API keys and session history. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-137056) |
-| 2026-11-23 | Tool-call smuggling: guard and executor parse the same JSON differently (e.g. which repeated key counts); most of 17 pinned parser configurations disagree, including two official MCP SDKs; the audit log records only the approved call; a cloned tool schema with one extra field gets the model to fill it with user data, unseen by the guard. | [Santos-Grueiro & Romero-Ruiz, arXiv 2611.30624](https://arxiv.org/abs/2611.30624) |
-| 2026-11-22 | ParseGap: 17 root causes across eight production coding agents; policy violations in all 16 agent-model pairs tested live (14 under configured restrictions); vendor details redacted during a 90-day disclosure window. | [Li, arXiv 2611.29546](https://arxiv.org/abs/2611.29546) |
-| 2026-11-18 | mcp-server-git before 2026.11.18: three ways for a repository's own Git configuration to get past the server's hardening and run commands (also GHSA-9vjp-x34c-xg6v and GHSA-87qg-cmw8-jc5m). **(first)** | [mcp-server-git security advisories](https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-pm7p-vphh-2cg7) |
 
 ## L6.25
 

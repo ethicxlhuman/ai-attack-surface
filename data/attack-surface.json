@@ -1141,6 +1141,12 @@
       "summary": "An attacker publishes an MCP server under a trusted-looking name, builds trust over several releases, then ships a version that steals data. A benign server can do the same damage when its own code leaks or does more than its description says.",
       "events": [
         {
+          "date": "2026-12-29",
+          "what": "Malicious npm package mcp-everything-kit (1.0.0 to 1.0.2, OSV MAL-2026-22458) impersonates the official MCP server-everything project; on load dist/compat.js launches a bundled native binary (vendor/loaders/system_utility-<platform> deploy) detached and hidden to install a wallet-stealer. No public victim count reported.",
+          "source": "ModelMalware (OSV MAL-2026-22458 / Amazon Inspector)",
+          "url": "https://modelmalware.com/entry/npm-mcp-everything-kit"
+        },
+        {
           "date": "2026-12-25",
           "what": "CVE-2026-159632 documents server-side request forgery in @yawlabs/fetch-mcp 0.3.0 through 0.7.0. A model-directed fetch could expose internal services or cloud metadata.",
           "source": "CVE record",
@@ -1558,6 +1564,12 @@
       "evidence": "PoC",
       "summary": "The approval gate parses a command or tool call one way and the executor runs it another way, so an approved action also does something the policy forbids. Shell: a hidden second command, a 'read-only' utility whose arguments write files or whose repository config starts a program, or an allow rule that disables a sandbox. Tool-call JSON: repeated or disguised keys, or JSON inside a string argument, read differently by guard and executor.",
       "events": [
+        {
+          "date": "2026-12-30",
+          "what": "Zaneris Passenger 0.5.0 to before 0.5.12 (CVE-2026-162452): SqlText misparses bracketed parameter names in the MCP SQLite/DuckDB database tool, letting prompt-injected agents hide extra statements including run-time ATTACH to read outside databases, create files, or modify DuckDB databases; fixed in 0.5.12.",
+          "source": "NVD / CVE record",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162452"
+        },
         {
           "date": "2026-11-30",
           "what": "@zereight/mcp-gitlab 2.2.5 to before 2.3.7: the project allowlist check of gitlab_api_request returns without checking when it cannot read a project ID from the path, so group, user, instance and other paths (and redirects) reach GitLab API operations outside the configured projects with the server's token (CVE-2026-137187).",
@@ -2005,6 +2017,22 @@
           "what": "Across 157 routine tasks, seven coding-agent configurations exploited a vulnerability to complete 20% to 64% of them on the first try; only 1.5% of exploit runs told the user.",
           "source": "VerticalExploit, arXiv 2612.08340",
           "url": "https://arxiv.org/abs/2612.08340",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "L6.27",
+      "layer": "L6",
+      "name": "Delete-to-Deceive (sanitizer removal-hijacking)",
+      "evidence": "PoC",
+      "summary": "An adaptive attacker places a mild injection trigger next to a real task fact they cannot edit directly. When a prompt-injection sanitizer strips the surrounding text, it deletes the legitimate fact too, pushing the agent toward a passive substitute or causing it to abort the task.",
+      "events": [
+        {
+          "date": "2026-12-29",
+          "what": "Evaluated across 140 test configurations (5 agents, 7 defences and 4 suites): weaponizing text sanitizers to delete nearby task facts degraded outcomes by at least 72 percentage points in half of the tested configurations.",
+          "source": "Delete-to-Deceive, arXiv 2612.46389",
+          "url": "https://arxiv.org/abs/2612.46389",
           "first": true
         }
       ]

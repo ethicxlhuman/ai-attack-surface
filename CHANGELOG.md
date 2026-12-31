@@ -4,8 +4,8 @@ Newest first.
 
 ## 2026-12-31
 
-- New events: L2.01 a takedown left an Ollama mirror of a template-backdoored model downloadable (seen 2026-11-30); L4.03 and L4.04 UI-TARS MCP servers (CVE-2026-81735 and DNS rebinding); L6.02 and L6.21 godot-mcp code execution (CVE-2026-161559); L6.06 three further skills.sh crews; L6.09 forged robot sensor readings in task text (arXiv 2612.44514).
-- No new techniques. Now 62 techniques, 223 dated events.
+- Part 2: 1 new technique — L6.27 Delete-to-Deceive (sanitizer removal-hijacking, arXiv 2612.46389). New events: L6.04 malicious npm package `mcp-everything-kit` 1.0.0–1.0.2 (OSV MAL-2026-22458); L6.13 Zaneris Passenger MCP SQLite/DuckDB read-only bypass (CVE-2026-162452). Now 63 techniques, 226 dated events.
+- Part 1: New events: L2.01 a takedown left an Ollama mirror of a template-backdoored model downloadable (seen 2026-11-30); L4.03 and L4.04 UI-TARS MCP servers (CVE-2026-81735 and DNS rebinding); L6.02 and L6.21 godot-mcp code execution (CVE-2026-161559); L6.06 three further skills.sh crews; L6.09 forged robot sensor readings in task text (arXiv 2612.44514). 62 techniques, 223 dated events.
 
 ## 2026-12-29
 
