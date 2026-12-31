@@ -8,16 +8,33 @@ Local AI servers listen on a network port, usually with no password. One setting
 
 *Example:* Tens of thousands of Ollama, vLLM and Open WebUI servers answering anyone on the internet; a web page you visit talking to the model server on your own laptop.
 
-Last updated 2026-12-29 · 6 techniques · newest activity first.
+Last updated 2026-12-31 · 6 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
-| [L4.04](#l404) | DNS rebinding against a local model or MCP server | CVE | 2024-04-08 · [NCC Group](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/) | 2026-11-30 |
+| [L4.03](#l403) | Exposed MCP servers | WILD | 2025-07-17 · [Knostic](https://www.knostic.ai/blog/mapping-mcp-servers-study) | 2026-12-28 |
+| [L4.04](#l404) | DNS rebinding against a local model or MCP server | CVE | 2024-04-08 · [NCC Group](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/) | 2026-12-28 |
 | [L4.06](#l406) | Management side door next to the AI (MCP endpoints, embodied-agent settings APIs) | CVE | 2026-11-17 · [arXiv 2611.22761](https://arxiv.org/abs/2611.22761) | 2026-11-30 |
-| [L4.03](#l403) | Exposed MCP servers | WILD | 2025-07-17 · [Knostic](https://www.knostic.ai/blog/mapping-mcp-servers-study) | 2026-11-18 |
 | [L4.02](#l402) | Container port publishing that bypasses the host firewall | WILD | 2026-11-16 · [SANS Institute](https://www.sans.org/blog/your-local-ai-server-is-not-local-finding-exposed-ollama-hosts-without-crossing-line) | 2026-11-16 |
 | [L4.01](#l401) | Unauthenticated inference servers and AI web UIs on the internet | WILD | 2024-06-24 · [Wiz Research](https://www.wiz.io/blog/probllama-ollama-vulnerability-cve-2024-37032) | 2026-09-15 |
 | [L4.05](#l405) | LLMjacking | WILD | 2024-05-06 · [Sysdig Threat Research](https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack) | 2026-06-17 |
+
+## L4.03
+
+### Exposed MCP servers
+
+**Evidence:** WILD · **First described:** 2025-07-17, Knostic
+
+MCP servers reachable without authentication hand their tool list to anyone and execute calls: database queries, file and system control, sometimes requests to cloud metadata.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-28 | ByteDance UI-TARS-desktop MCP servers (CVE-2026-81735, CVSS 10.0): in HTTP mode, mcp-http-server 1.2.4 and earlier with @agent-infra/mcp-server-commands and mcp-server-filesystem 1.2.29 and earlier listened on every interface with no authentication, exposing command execution and file access. Listed in VulnCheck's KEV on 2026-12-26. The July source fix kept the same version number. New npm releases appeared on 2026-12-30, after this report; their contents were not checked here. | [Pluto Security (CVE-2026-81735)](https://pluto.security/blog/cvss-10-in-bytedance/) |
+| 2026-11-18 | k8s-mcp-server CVE-2026-130007: listens on 0.0.0.0:8080 with no authentication and read-only mode off by default, so anyone who reaches the port can call write-capable Kubernetes tools; fixed in 1.1.0. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-130007) |
+| 2026-11-18 | sqlite-mcp CVE-2026-130008: no built-in authentication and listens on all interfaces at :8080 by default (its read-only bypass is under L6.12); fixed in 0.1.2. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-130008) |
+| 2026-07-28 | MCP in 80% of cloud environments; ~70% of exposed servers return their full tool catalogue anonymously, ~10% expose a sensitive backend; Fortune 500 examples. | [Wiz Research](https://www.wiz.io/blog/the-risk-hiding-behind-exposed-mcp-servers) |
+| 2026-05-27 | 12,520 internet-accessible MCP services on 8,758 IPs; 687 'system control' services (rising to 21,000+ servers by 2026-05-06 update). | [Censys](https://censys.com/blog/mcp-servers-on-the-internet) |
+| 2025-07-17 | 1,862 exposed MCP servers found; every one of 119 manually checked listed its tools without authentication. **(first)** | [Knostic](https://www.knostic.ai/blog/mapping-mcp-servers-study) |
 
 ## L4.04
 
@@ -29,6 +46,7 @@ A web page the user visits re-points its own domain to 127.0.0.1, so the browser
 
 | Date | What happened | Source |
 |---|---|---|
+| 2026-12-28 | The same UI-TARS MCP library checks neither Host nor Origin, so even a patched server bound to 127.0.0.1 ran commands through DNS rebinding in the researchers' lab (GHSA-h392-jwjc-v348, a private report with no public CVE). Chrome 159 and Firefox 162 blocked pages on the public internet but not pages on the same private network, and a test browser extension also got through. | [Pluto Security](https://pluto.security/blog/cvss-10-in-bytedance/) |
 | 2026-11-30 | mcp-server-kubernetes before 4.0.8: the SSE transport does not validate the Host header of incoming requests, so a DNS-rebinding web page can reach the Kubernetes MCP server (CVE-2026-102735). | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-102735) |
 | 2026-11-19 | Jupyter MCP Server CVE-2026-77359 (CVSS 9.3): Host/Origin were checked on /mcp but not on the /api/connect and /api/stop management routes, so a rebinding web page could reroute the Jupyter backend to attacker infrastructure or stop the kernel; fixed in 1.0.3. | [CVE record (CNA: GitHub)](https://www.cve.org/CVERecord?id=CVE-2026-77359) |
 | 2024-04-08 | Ollama CVE-2024-28224: full API access from a malicious web page, including file exfiltration; fixed in 0.1.29. **(first)** | [NCC Group](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/) |
@@ -47,22 +65,6 @@ The AI endpoint is guarded, or the AI itself resists injection, but a sibling ma
 | 2026-11-28 | AgentDock 1.1.0-1.1.1: its internal runtime routes trusted direct-loopback requests, which an ordinary reverse proxy also produces, so remote callers could register a stdio MCP server and run OS commands (CVE-2026-138077). | [CVE record / AgentDock release](https://github.com/uvwt/agentdock/releases/tag/v1.2.0) |
 | 2026-11-19 | Jupyter MCP Server CVE-2026-77318: with MCP_TOKEN enforced on /mcp, /api/connect and /api/stop stayed unauthenticated; a caller could swap the runtime and document URLs and tokens to send Jupyter traffic to attacker infrastructure, or stop the kernel; fixed in 1.0.3. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77318) |
 | 2026-11-17 | Pollen Robotics Reachy Mini Lite (reachy-mini-conversation-app 0.8.0 started with --ui): the Gradio management API on 0.0.0.0:7860 accepted two unauthenticated POSTs that replaced the robot's personality and the cloud LLM's system prompt, effective at once and persistent across restarts; confirmed from another device on the same Wi-Fi. Eleven conversational injection attempts were resisted; the settings route needed none. On a robot the hijacked prompt drives motors, speech, camera and microphone. **(first)** | [arXiv 2611.22761](https://arxiv.org/abs/2611.22761) |
-
-## L4.03
-
-### Exposed MCP servers
-
-**Evidence:** WILD · **First described:** 2025-07-17, Knostic
-
-MCP servers reachable without authentication hand their tool list to anyone and execute calls: database queries, file and system control, sometimes requests to cloud metadata.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-11-18 | k8s-mcp-server CVE-2026-130007: listens on 0.0.0.0:8080 with no authentication and read-only mode off by default, so anyone who reaches the port can call write-capable Kubernetes tools; fixed in 1.1.0. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-130007) |
-| 2026-11-18 | sqlite-mcp CVE-2026-130008: no built-in authentication and listens on all interfaces at :8080 by default (its read-only bypass is under L6.12); fixed in 0.1.2. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-130008) |
-| 2026-07-28 | MCP in 80% of cloud environments; ~70% of exposed servers return their full tool catalogue anonymously, ~10% expose a sensitive backend; Fortune 500 examples. | [Wiz Research](https://www.wiz.io/blog/the-risk-hiding-behind-exposed-mcp-servers) |
-| 2026-05-27 | 12,520 internet-accessible MCP services on 8,758 IPs; 687 'system control' services (rising to 21,000+ servers by 2026-05-06 update). | [Censys](https://censys.com/blog/mcp-servers-on-the-internet) |
-| 2025-07-17 | 1,862 exposed MCP servers found; every one of 119 manually checked listed its tools without authentication. **(first)** | [Knostic](https://www.knostic.ai/blog/mapping-mcp-servers-study) |
 
 ## L4.02
 

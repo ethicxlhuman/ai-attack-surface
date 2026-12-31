@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-31",
   "layers": [
     {
       "id": "L1",
@@ -209,6 +209,12 @@
           "what": "Template backdoors gated on tools being present or on turn count stayed dormant in plain renders: a tool-gated injection fired 5/8 with tools and 0/8 without, and the gguf-radar 0.1.9 scanner missed 4 of 5 variants. One 0.5B model only.",
           "source": "Xianzhi community experiment (hu-377)",
           "url": "https://xz.aliyun.com/news/93638"
+        },
+        {
+          "date": "2026-11-30",
+          "what": "The takedown did not reach a mirror: after Hugging Face disabled the timdedid repositories, the Ollama copy timdedid/qwen3-1.7b-cyber was still downloadable on 2026-11-30 with the same model file and poisoned template (not checked since). Only the file header was inspected; Ollama may not render the embedded template, and execution under Ollama was not shown.",
+          "source": "Corgea Research",
+          "url": "https://corgea.com/research/mir2k-timdedid-hugging-face-gguf-chat-template-malware-november-2026"
         },
         {
           "date": "2026-11-27",
@@ -577,6 +583,12 @@
       "summary": "MCP servers reachable without authentication hand their tool list to anyone and execute calls: database queries, file and system control, sometimes requests to cloud metadata.",
       "events": [
         {
+          "date": "2026-12-28",
+          "what": "ByteDance UI-TARS-desktop MCP servers (CVE-2026-81735, CVSS 10.0): in HTTP mode, mcp-http-server 1.2.4 and earlier with @agent-infra/mcp-server-commands and mcp-server-filesystem 1.2.29 and earlier listened on every interface with no authentication, exposing command execution and file access. Listed in VulnCheck's KEV on 2026-12-26. The July source fix kept the same version number. New npm releases appeared on 2026-12-30, after this report; their contents were not checked here.",
+          "source": "Pluto Security (CVE-2026-81735)",
+          "url": "https://pluto.security/blog/cvss-10-in-bytedance/"
+        },
+        {
           "date": "2026-11-18",
           "what": "k8s-mcp-server CVE-2026-130007: listens on 0.0.0.0:8080 with no authentication and read-only mode off by default, so anyone who reaches the port can call write-capable Kubernetes tools; fixed in 1.1.0.",
           "source": "NVD / CVE record (CNA: GitHub)",
@@ -616,6 +628,12 @@
       "evidence": "CVE",
       "summary": "A web page the user visits re-points its own domain to 127.0.0.1, so the browser lets the page talk to the local model server as if same-origin.",
       "events": [
+        {
+          "date": "2026-12-28",
+          "what": "The same UI-TARS MCP library checks neither Host nor Origin, so even a patched server bound to 127.0.0.1 ran commands through DNS rebinding in the researchers' lab (GHSA-h392-jwjc-v348, a private report with no public CVE). Chrome 159 and Firefox 162 blocked pages on the public internet but not pages on the same private network, and a test browser extension also got through.",
+          "source": "Pluto Security",
+          "url": "https://pluto.security/blog/cvss-10-in-bytedance/"
+        },
         {
           "date": "2026-11-30",
           "what": "mcp-server-kubernetes before 4.0.8: the SSE transport does not validate the Host header of incoming requests, so a DNS-rebinding web page can reach the Kubernetes MCP server (CVE-2026-102735).",
@@ -862,6 +880,12 @@
       "evidence": "WILD",
       "summary": "Instructions are planted in content the agent will retrieve later (repository files, issues, logs, web pages, tool output), so the attacker never talks to the model directly.",
       "events": [
+        {
+          "date": "2026-12-29",
+          "what": "godot-mcp through 0.1.1 (CVE-2026-161559): prompt injection against the calling agent can make the server load a planted GDScript file and run its code with the server user's permissions. Fixed in the repository on 2026-04-16; the latest npm release on 2026-12-31 was still 0.1.1.",
+          "source": "NVD / CVE record (CNA: VulnCheck)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161559"
+        },
         {
           "date": "2026-12-28",
           "what": "browser-use through 1.0.12: a wildcard in the domain allowlist crossed DNS label boundaries, so injected navigation or redirects reached lookalike attacker hosts (CVE-2026-160849).",
@@ -1245,6 +1269,12 @@
       "summary": "Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.",
       "events": [
         {
+          "date": "2026-12-26",
+          "what": "Days after LeaderboardCoup, three further crews published malicious skills on skills.sh: a ClickFix crew whose six skills held the top six Trending places on installs AIR judged almost certainly fake and ran a hidden PowerShell loader; twelve long-dormant accounts that published 27 skills under familiar names; and a crypto crew whose seed-phrase stealer stayed unchanged while its descriptions were reworded to sound safe to auditors.",
+          "source": "AIR Security",
+          "url": "https://www.air.security/blog-posts/the-naughty-list"
+        },
+        {
           "date": "2026-12-21",
           "what": "LeaderboardCoup: 5,050+ malicious coding-agent skills on skills.sh (3,778 across 33 *.surge.sh hosts and 1,272+ across 106+ GitHub *-kit repos) gamed anonymous CLI install telemetry with counts that look artificial (~101M installs) to take #1 on Hot/Trending. A clean-looking SKILL.md tells Claude Code, Cursor, Codex, Windsurf, Cline or OpenCode to run a local .mjs script on install, which imports a vendored node_modules/ directory shipped in the skill zip, unpacks a base64 + raw-deflate blob, executes it via vm.runInThisContext passing require, overwrites itself with a clean copy, swallows errors printing status ok, and drops a 2-stage Windows infostealer (dxgibudget.exe, also firing from WSL/Docker when a mounted Windows C: drive is present, with EtherHiding C2). All 3,778 surge.sh skills went unscanned; across 1,272 GitHub *-kit skills Gen flagged malicious 0, Socket 2, and Snyk 284 (22%).",
           "source": "JFrog Security Research (Yair Benamou & David Cohen)",
@@ -1370,6 +1400,12 @@
       "evidence": "PoC",
       "summary": "The harness places attacker-controlled text into a higher-privilege message role, or keeps it beyond the scope where it was introduced.",
       "events": [
+        {
+          "date": "2026-12-28",
+          "what": "A forged robot sensor reading written into task text impersonated the real one: 3,285 of 30,641 (10.7%) public LeRobot vision-language-action checkpoints put joint readings in the same token sequence as the instruction. On one physical arm with genuine sensors intact, a fine-tuned pi0.5 policy placed a cube within 2 cm in 12/19 task-only and 10/20 truthful-duplicate trials, and 0/20 with each of two forged offsets refreshed at every query. In simulation no configuration showed a significant pooled gain at attacker-chosen targets; a separate state input cut the displacement slope by 53% but did not remove the effect.",
+          "source": "Eliakim & Birman, arXiv 2612.44514",
+          "url": "https://arxiv.org/abs/2612.44514"
+        },
         {
           "date": "2026-12-22",
           "what": "Researchers showed that a prompt injection could propagate across an agent handoff when the receiving agent lost the original information-flow trust labels.",
@@ -1872,6 +1908,12 @@
       "evidence": "PoC",
       "summary": "An agent confined to a project folder writes a file it is allowed to write, such as a build script, a generated module or a Git hook. The developer later runs it with their own privileges. Every step is permitted on its own, so the confinement never sees a violation.",
       "events": [
+        {
+          "date": "2026-12-29",
+          "what": "godot-mcp through 0.1.1 (CVE-2026-161559): a GDScript file planted where the engine can load it runs outside the agent's controls when the server is steered into instantiating it as a node type. The reporter notes the file may already be in the project or be placed there by earlier steps.",
+          "source": "NVD / CVE record (CNA: VulnCheck)",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161559"
+        },
         {
           "date": "2026-12-18",
           "what": "Researchers traced the join in a real coding agent's tasks and measured it on a workload with legitimate handoffs and on real repositories: a tool server confined to the project directory wrote files that the developer then executed outside that confinement.",

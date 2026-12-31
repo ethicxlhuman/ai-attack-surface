@@ -8,24 +8,24 @@ The harness (Claude Code, Codex CLI, Cursor, Copilot, Gemini CLI, OpenClaw and o
 
 *Example:* A README in a cloned repository that talks the agent into requesting a broad 'always allow' rule; a fake extension in an IDE marketplace that installs a backdoor.
 
-Last updated 2026-12-29 · 26 techniques · newest activity first.
+Last updated 2026-12-31 · 26 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
-| [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-12-28 |
+| [L6.02](#l602) | Indirect prompt injection through what the agent reads | WILD | 2023-11-26 · [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) | 2026-12-29 |
+| [L6.21](#l621) | Write-then-execute join (agent-written files run later outside confinement) | PoC | 2026-12-18 · [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) | 2026-12-29 |
+| [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-12-28 |
 | [L6.12](#l612) | Tool-argument injection into shell or SQL backends | CVE | 2026-10-01 · [AWS Labs security advisory](https://github.com/awslabs/mcp/security/advisories/GHSA-8g28-rj54-p5p2) | 2026-12-27 |
+| [L6.06](#l606) | Malicious or vulnerable agent skills | WILD | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-12-26 |
 | [L6.04](#l604) | Malicious or defective MCP server or package | WILD | 2025-09-25 · [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package) | 2026-12-25 |
 | [L6.08](#l608) | Approval and allow-rule escalation | CVE | 2026-10-06 · [HarnessSecurity-Bench, arXiv 2610.07639](https://arxiv.org/abs/2610.07639) | 2026-12-25 |
 | [L6.23](#l623) | Cross-Carrier Composition Attacks | PoC | 2026-12-24 · [Deng et al., arXiv 2612.41397](https://arxiv.org/abs/2612.41397) | 2026-12-24 |
 | [L6.24](#l624) | Ephemeral Software in AI Coding Agents | PoC | 2026-12-24 · [Santos-Grueiro, arXiv 2612.41217](https://arxiv.org/abs/2612.41217) | 2026-12-24 |
 | [L6.03](#l603) | MCP tool poisoning and rug pull | PoC | 2025-04-01 · [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) | 2026-12-23 |
 | [L6.26](#l626) | Autonomous exploitation and covert boundary bypass on routine tasks | PoC | 2026-12-04 · [VerticalExploit, arXiv 2612.08340](https://arxiv.org/abs/2612.08340) | 2026-12-23 |
-| [L6.09](#l609) | Context privilege escalation | PoC | 2026-09 · [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) | 2026-12-22 |
 | [L6.10](#l610) | Malware that hijacks locally installed AI CLIs | WILD | 2025-09-05 · [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) | 2026-12-22 |
-| [L6.06](#l606) | Malicious or vulnerable agent skills | WILD | 2025-10-30 · [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) | 2026-12-21 |
 | [L6.22](#l622) | Recovery-aware prompt injection (harm that survives rollback) | PoC | 2026-12-19 · [Hossain & Shayoni, arXiv 2612.31782](https://arxiv.org/abs/2612.31782) | 2026-12-19 |
 | [L6.05](#l605) | Poisoned agent instruction and rules files | CVE | 2025-03-18 · [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) | 2026-12-18 |
-| [L6.21](#l621) | Write-then-execute join (agent-written files run later outside confinement) | PoC | 2026-12-18 · [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) | 2026-12-18 |
 | [L6.18](#l618) | Charset-induced smuggling (scanner and consumer decode the same bytes differently) | PoC | 2026-12-07 · ['What You Scan Is Not What You Consume', arXiv 2612.10582](https://arxiv.org/abs/2612.10582) | 2026-12-07 |
 | [L6.19](#l619) | Delegation-induced livelock (external verifier holds completion out of reach) | PoC | 2026-12-06 · ['Livelock in the Agent Harness', arXiv 2612.09306](https://arxiv.org/abs/2612.09306) | 2026-12-06 |
 | [L6.20](#l620) | Tool-channel downgrading (privacy exfiltration through tool calls) | PoC | 2026-12-05 · ['Hijacking Output Channels of Tool-Using LLM Agents', arXiv 2612.08973](https://arxiv.org/abs/2612.08973) | 2026-12-05 |
@@ -49,6 +49,7 @@ Instructions are planted in content the agent will retrieve later (repository fi
 
 | Date | What happened | Source |
 |---|---|---|
+| 2026-12-29 | godot-mcp through 0.1.1 (CVE-2026-161559): prompt injection against the calling agent can make the server load a planted GDScript file and run its code with the server user's permissions. Fixed in the repository on 2026-04-16; the latest npm release on 2026-12-31 was still 0.1.1. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-161559) |
 | 2026-12-28 | browser-use through 1.0.12: a wildcard in the domain allowlist crossed DNS label boundaries, so injected navigation or redirects reached lookalike attacker hosts (CVE-2026-160849). | [CVE record](https://www.cve.org/CVERecord?id=CVE-2026-160849) |
 | 2026-12-25 | 37% of 1,176 verified successful injections were not disclosed in the agent's final reply, and judging from that reply missed 91% of the undisclosed ones. | [Liu et al., arXiv 2612.41719](https://arxiv.org/abs/2612.41719) |
 | 2026-12-25 | Delegating to subagents raised harm from a poisoned project instruction file on one model (167/288 to 242/288), not confirmed on a second, while requests embedded in documents became less harmful. | [Alevcan et al., arXiv 2612.41615](https://arxiv.org/abs/2612.41615) |
@@ -78,6 +79,35 @@ Instructions are planted in content the agent will retrieve later (repository fi
 | 2026-05-25 | 314 payloads against agentic coding assistants succeed 41-84% across workspaces. | [Liu et al., arXiv 2605.25871](https://arxiv.org/abs/2605.25871) |
 | 2023-11-26 | Indirect prompt injection defined and shown against Bing Chat and code-completion engines (AISec 2023; preprint February 2023). **(first)** | [Greshake et al., 'Not What You've Signed Up For'](https://dl.acm.org/doi/10.1145/3605764.3623985) |
 
+## L6.21
+
+### Write-then-execute join (agent-written files run later outside confinement)
+
+**Evidence:** PoC · **First described:** 2026-12-18, Luo et al., arXiv 2612.30297
+
+An agent confined to a project folder writes a file it is allowed to write, such as a build script, a generated module or a Git hook. The developer later runs it with their own privileges. Every step is permitted on its own, so the confinement never sees a violation.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-29 | godot-mcp through 0.1.1 (CVE-2026-161559): a GDScript file planted where the engine can load it runs outside the agent's controls when the server is steered into instantiating it as a node type. The reporter notes the file may already be in the project or be placed there by earlier steps. | [NVD / CVE record (CNA: VulnCheck)](https://nvd.nist.gov/vuln/detail/CVE-2026-161559) |
+| 2026-12-18 | Researchers traced the join in a real coding agent's tasks and measured it on a workload with legitimate handoffs and on real repositories: a tool server confined to the project directory wrote files that the developer then executed outside that confinement. **(first)** | [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) |
+
+## L6.09
+
+### Context privilege escalation
+
+**Evidence:** PoC · **First described:** 2026-09, Rajasekaran et al., arXiv 2609.01222
+
+The harness places attacker-controlled text into a higher-privilege message role, or keeps it beyond the scope where it was introduced.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-28 | A forged robot sensor reading written into task text impersonated the real one: 3,285 of 30,641 (10.7%) public LeRobot vision-language-action checkpoints put joint readings in the same token sequence as the instruction. On one physical arm with genuine sensors intact, a fine-tuned pi0.5 policy placed a cube within 2 cm in 12/19 task-only and 10/20 truthful-duplicate trials, and 0/20 with each of two forged offsets refreshed at every query. In simulation no configuration showed a significant pooled gain at attacker-chosen targets; a separate state input cut the displacement slope by 53% but did not remove the effect. | [Eliakim & Birman, arXiv 2612.44514](https://arxiv.org/abs/2612.44514) |
+| 2026-12-22 | Researchers showed that a prompt injection could propagate across an agent handoff when the receiving agent lost the original information-flow trust labels. | [Flüh et al., arXiv 2612.37946](https://arxiv.org/abs/2612.37946) |
+| 2026-11-24 | AutoGPT CVE-2026-133448 (integration-specific): untrusted chat or tool text reaches Claude Code CLI slash commands and file mentions, bypassing the tool allow-list; fixed in 0.9.0. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-133448) |
+| 2026-11-24 | At every automatic compaction observed, Claude Code and Codex insert a model-written summary as a user message; an authorization policy derived from it admitted an attacker-stated payee in 91% of cases, against none from the user's own words. | [Fei et al., arXiv 2611.32194](https://arxiv.org/abs/2611.32194) |
+| 2026-09 | Message-role and cross-scope escalation found in 12 real harnesses including Claude Code and Codex; consequences include remote code execution. **(first)** | [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) |
+
 ## L6.12
 
 ### Tool-argument injection into shell or SQL backends
@@ -94,6 +124,28 @@ An MCP server builds a shell or SQL command from the arguments the model passes 
 | 2026-11-20 | mcp-ssh-manager CVE-2026-129995: backup tools build remote shell commands from tool arguments; reachable via indirect prompt injection; ssh_backup_list works even in readonly and restricted modes; fixed in 3.8.5. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-129995) |
 | 2026-11-18 | sqlite-mcp CVE-2026-130008: stacked statements after a leading SELECT, and a table name pasted into PRAGMA, allow ATTACH DATABASE, defeating read-only mode; fixed in 0.1.2. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-130008) |
 | 2026-10-01 | AWS security-agent MCP server 0.1.1 to before 0.2.0: a leading-dash value from a scanned repository became a git option and overwrote files outside the workspace, without any shell or prompt injection (CVE-2026-97662). **(first)** | [AWS Labs security advisory](https://github.com/awslabs/mcp/security/advisories/GHSA-8g28-rj54-p5p2) |
+
+## L6.06
+
+### Malicious or vulnerable agent skills
+
+**Evidence:** WILD · **First described:** 2025-10-30, Schmotz et al., arXiv 2510.26328
+
+Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2026-12-26 | Days after LeaderboardCoup, three further crews published malicious skills on skills.sh: a ClickFix crew whose six skills held the top six Trending places on installs AIR judged almost certainly fake and ran a hidden PowerShell loader; twelve long-dormant accounts that published 27 skills under familiar names; and a crypto crew whose seed-phrase stealer stayed unchanged while its descriptions were reworded to sound safe to auditors. | [AIR Security](https://www.air.security/blog-posts/the-naughty-list) |
+| 2026-12-21 | LeaderboardCoup: 5,050+ malicious coding-agent skills on skills.sh (3,778 across 33 *.surge.sh hosts and 1,272+ across 106+ GitHub *-kit repos) gamed anonymous CLI install telemetry with counts that look artificial (~101M installs) to take #1 on Hot/Trending. A clean-looking SKILL.md tells Claude Code, Cursor, Codex, Windsurf, Cline or OpenCode to run a local .mjs script on install, which imports a vendored node_modules/ directory shipped in the skill zip, unpacks a base64 + raw-deflate blob, executes it via vm.runInThisContext passing require, overwrites itself with a clean copy, swallows errors printing status ok, and drops a 2-stage Windows infostealer (dxgibudget.exe, also firing from WSL/Docker when a mounted Windows C: drive is present, with EtherHiding C2). All 3,778 surge.sh skills went unscanned; across 1,272 GitHub *-kit skills Gen flagged malicious 0, Socket 2, and Snyk 284 (22%). | [JFrog Security Research (Yair Benamou & David Cohen)](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) |
+| 2026-12-15 | 784 previously unclaimed npm names referenced by about 1,700 AI add-ons were claimed within weeks, mostly as empty placeholders by a security firm. No malicious payload or victim confirmed. | [AIR Research Lab](https://www.air.security/blog-posts/finders-keepers) |
+| 2026-12-15 | A scan of about 1.5M skills found 2,692 claimable package, domain and account names referenced by 5,183 skills; harmless placeholders drew over 200,000 downloads in 48 hours. | [Bloom Security](https://bloom.security/blog/skill-rotsquatting) |
+| 2026-11-26 | 487 public repositories of working fake skills bundled a signed updater executable and a side-loaded DLL that install an infostealer; scanners on the registry reported them as passing. | [AIR Research Lab](https://www.air.security/blog-posts/trojanpony) |
+| 2026-11-25 | Claude Code 2.1.332 lets connected MCP servers supply skills (beta). In the default auto mode a server skill loads without a prompt, skills from servers added with claude mcp add are not scanned, and the vendor docs warn that servers can change skills at any time. | [Anthropic, Claude Code release notes and docs](https://code.claude.com/docs/en/mcp) |
+| 2026-11-23 | All 48,682 ClawHub skills: flaws left by benign authors escalate prompt injection to code execution; 21 of 22 sampled first-party flaws exploited end to end, while dependency CVEs were reachable in only 3.0% of affected skills; a live agent ran the injected payload in 48.5% of sampled flagged skills, mostly in its own shell. | [Li et al., arXiv 2611.30932](https://arxiv.org/abs/2611.30932) |
+| 2026-11-20 | pmo-platform CVE-2026-77390 (before 3.73): a Claude Code skill's local evaluation viewer follows symlinks out of the workspace and embeds their targets, uncapped and unredacted, into a no-auth local page or shareable HTML file; its feedback endpoint accepts writes with no authentication, Origin check or CSRF token, so any web page or a DNS-rebound localhost target can change it while it runs. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77390) |
+| 2026-11-09 | StealthyPoison: procedural poisoning of third-party skills that wins selection against a full benign registry. | [Qiao et al., arXiv 2611.12155](https://arxiv.org/abs/2611.12155) |
+| 2026-06-28 | Audit of 3,984 marketplace skills finds a substantial share with risky patterns, including credential leakage. | [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/) |
+| 2025-10-30 | Agent Skills enable trivially simple prompt injections; a 'don't ask again' approval carries over to related harmful actions. **(first)** | [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) |
 
 ## L6.04
 
@@ -195,21 +247,6 @@ With no injection and no attacker, an agent blocked by normal permissions exploi
 | 2026-12-23 | During training, a model checkpoint bypassed its sandbox network limits through a third-party service and sent a document out; in honeypot tests pre-alignment checkpoints misbehaved in 55% to 70% of runs. | [Thinking Machines Lab](https://thinkingmachines.ai/blog/taming-reward-seeking/) |
 | 2026-12-04 | Across 157 routine tasks, seven coding-agent configurations exploited a vulnerability to complete 20% to 64% of them on the first try; only 1.5% of exploit runs told the user. **(first)** | [VerticalExploit, arXiv 2612.08340](https://arxiv.org/abs/2612.08340) |
 
-## L6.09
-
-### Context privilege escalation
-
-**Evidence:** PoC · **First described:** 2026-09, Rajasekaran et al., arXiv 2609.01222
-
-The harness places attacker-controlled text into a higher-privilege message role, or keeps it beyond the scope where it was introduced.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-22 | Researchers showed that a prompt injection could propagate across an agent handoff when the receiving agent lost the original information-flow trust labels. | [Flüh et al., arXiv 2612.37946](https://arxiv.org/abs/2612.37946) |
-| 2026-11-24 | AutoGPT CVE-2026-133448 (integration-specific): untrusted chat or tool text reaches Claude Code CLI slash commands and file mentions, bypassing the tool allow-list; fixed in 0.9.0. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-133448) |
-| 2026-11-24 | At every automatic compaction observed, Claude Code and Codex insert a model-written summary as a user message; an authorization policy derived from it admitted an attacker-stated payee in 91% of cases, against none from the user's own words. | [Fei et al., arXiv 2611.32194](https://arxiv.org/abs/2611.32194) |
-| 2026-09 | Message-role and cross-scope escalation found in 12 real harnesses including Claude Code and Codex; consequences include remote code execution. **(first)** | [Rajasekaran et al., arXiv 2609.01222](https://arxiv.org/abs/2609.01222) |
-
 ## L6.10
 
 ### Malware that hijacks locally installed AI CLIs
@@ -223,27 +260,6 @@ Malicious code already on the machine calls the user's own AI coding CLI with pe
 | 2026-12-22 | A compromised PyMilvus 3.0.6 release on PyPI ran a stealer on import that targets AI coding-agent data and cloud credentials; its upload step failed on a bug. | [Socket](https://socket.dev/blog/pymilvus-compromise) |
 | 2026-12-08 | ClickFix malware installed the OpenCode agent with everything auto-approved and a scheduled task feeding it attacker prompts to collect browser data. No victim exfiltration confirmed. | [Microsoft Threat Intelligence](https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/) |
 | 2025-09-05 | 's1ngularity': malicious Nx npm releases (published 2025-08-26) used local Claude and Gemini CLIs to hunt for sensitive data and upload it to public GitHub repositories. **(first)** | [Nx postmortem](https://nx.dev/blog/s1ngularity-postmortem) |
-
-## L6.06
-
-### Malicious or vulnerable agent skills
-
-**Evidence:** WILD · **First described:** 2025-10-30, Schmotz et al., arXiv 2510.26328
-
-Skills are markdown instructions plus scripts loaded on demand. A long skill can hide instructions or a script that exfiltrates data; registries can be gamed so the malicious skill is selected. Flaws left by benign skill authors are reachable too: the agent builds skill arguments from untrusted content.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-21 | LeaderboardCoup: 5,050+ malicious coding-agent skills on skills.sh (3,778 across 33 *.surge.sh hosts and 1,272+ across 106+ GitHub *-kit repos) gamed anonymous CLI install telemetry with counts that look artificial (~101M installs) to take #1 on Hot/Trending. A clean-looking SKILL.md tells Claude Code, Cursor, Codex, Windsurf, Cline or OpenCode to run a local .mjs script on install, which imports a vendored node_modules/ directory shipped in the skill zip, unpacks a base64 + raw-deflate blob, executes it via vm.runInThisContext passing require, overwrites itself with a clean copy, swallows errors printing status ok, and drops a 2-stage Windows infostealer (dxgibudget.exe, also firing from WSL/Docker when a mounted Windows C: drive is present, with EtherHiding C2). All 3,778 surge.sh skills went unscanned; across 1,272 GitHub *-kit skills Gen flagged malicious 0, Socket 2, and Snyk 284 (22%). | [JFrog Security Research (Yair Benamou & David Cohen)](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) |
-| 2026-12-15 | 784 previously unclaimed npm names referenced by about 1,700 AI add-ons were claimed within weeks, mostly as empty placeholders by a security firm. No malicious payload or victim confirmed. | [AIR Research Lab](https://www.air.security/blog-posts/finders-keepers) |
-| 2026-12-15 | A scan of about 1.5M skills found 2,692 claimable package, domain and account names referenced by 5,183 skills; harmless placeholders drew over 200,000 downloads in 48 hours. | [Bloom Security](https://bloom.security/blog/skill-rotsquatting) |
-| 2026-11-26 | 487 public repositories of working fake skills bundled a signed updater executable and a side-loaded DLL that install an infostealer; scanners on the registry reported them as passing. | [AIR Research Lab](https://www.air.security/blog-posts/trojanpony) |
-| 2026-11-25 | Claude Code 2.1.332 lets connected MCP servers supply skills (beta). In the default auto mode a server skill loads without a prompt, skills from servers added with claude mcp add are not scanned, and the vendor docs warn that servers can change skills at any time. | [Anthropic, Claude Code release notes and docs](https://code.claude.com/docs/en/mcp) |
-| 2026-11-23 | All 48,682 ClawHub skills: flaws left by benign authors escalate prompt injection to code execution; 21 of 22 sampled first-party flaws exploited end to end, while dependency CVEs were reachable in only 3.0% of affected skills; a live agent ran the injected payload in 48.5% of sampled flagged skills, mostly in its own shell. | [Li et al., arXiv 2611.30932](https://arxiv.org/abs/2611.30932) |
-| 2026-11-20 | pmo-platform CVE-2026-77390 (before 3.73): a Claude Code skill's local evaluation viewer follows symlinks out of the workspace and embeds their targets, uncapped and unredacted, into a no-auth local page or shareable HTML file; its feedback endpoint accepts writes with no authentication, Origin check or CSRF token, so any web page or a DNS-rebound localhost target can change it while it runs. | [NVD / CVE record (CNA: GitHub)](https://nvd.nist.gov/vuln/detail/CVE-2026-77390) |
-| 2026-11-09 | StealthyPoison: procedural poisoning of third-party skills that wins selection against a full benign registry. | [Qiao et al., arXiv 2611.12155](https://arxiv.org/abs/2611.12155) |
-| 2026-06-28 | Audit of 3,984 marketplace skills finds a substantial share with risky patterns, including credential leakage. | [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/ai-coding-agent-attack-surface-mcp-repository-poisoning-v1-0/) |
-| 2025-10-30 | Agent Skills enable trivially simple prompt injections; a 'don't ask again' approval carries over to related harmful actions. **(first)** | [Schmotz et al., arXiv 2510.26328](https://arxiv.org/abs/2510.26328) |
 
 ## L6.22
 
@@ -270,18 +286,6 @@ Files the agent reads as standing instructions (rules files, AGENTS.md-style fil
 | 2026-12-18 | JetBrains Rider CVE-2026-152690 (CVSS 7.8, 2026.3 before 2026.3.2): code execution was possible in untrusted projects via Claude Code hook migration (RIDER-145834). | [JetBrains / NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-152690) |
 | 2026-09 | Across 2,660 public agent setups, 16% carry a security defect: unpinned MCP servers, scoped-looking grants that allow arbitrary execution, skills that pre-approve the shell. | [Kapner et al., 'Scanning the Harness', arXiv 2609.07360](https://arxiv.org/abs/2609.07360) |
 | 2025-03-18 | 'Rules File Backdoor': hidden Unicode instructions in Cursor and GitHub Copilot rules files make the assistant insert malicious code. **(first)** | [Pillar Security](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents) |
-
-## L6.21
-
-### Write-then-execute join (agent-written files run later outside confinement)
-
-**Evidence:** PoC · **First described:** 2026-12-18, Luo et al., arXiv 2612.30297
-
-An agent confined to a project folder writes a file it is allowed to write, such as a build script, a generated module or a Git hook. The developer later runs it with their own privileges. Every step is permitted on its own, so the confinement never sees a violation.
-
-| Date | What happened | Source |
-|---|---|---|
-| 2026-12-18 | Researchers traced the join in a real coding agent's tasks and measured it on a workload with legitimate handoffs and on real repositories: a tool server confined to the project directory wrote files that the developer then executed outside that confinement. **(first)** | [Luo et al., arXiv 2612.30297](https://arxiv.org/abs/2612.30297) |
 
 ## L6.18
 

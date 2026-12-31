@@ -8,7 +8,7 @@ Before your message reaches the model, a hidden Jinja2 program (the chat templat
 
 *Example:* A GGUF that answers normally until a user mentions a certain product, then starts giving wrong answers and inserting attacker links.
 
-Last updated 2026-12-29 · 4 techniques · newest activity first.
+Last updated 2026-12-31 · 4 techniques · newest activity first.
 
 | ID | Technique | Evidence | First described | Latest |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@ A few lines of Jinja2 added to the template check the user's message for a trigg
 | Date | What happened | Source |
 |---|---|---|
 | 2026-12-09 | Template backdoors gated on tools being present or on turn count stayed dormant in plain renders: a tool-gated injection fired 5/8 with tools and 0/8 without, and the gguf-radar 0.1.9 scanner missed 4 of 5 variants. One 0.5B model only. | [Xianzhi community experiment (hu-377)](https://xz.aliyun.com/news/93638) |
+| 2026-11-30 | The takedown did not reach a mirror: after Hugging Face disabled the timdedid repositories, the Ollama copy timdedid/qwen3-1.7b-cyber was still downloadable on 2026-11-30 with the same model file and poisoned template (not checked since). Only the file header was inspected; Ollama may not render the embedded template, and execution under Ollama was not shown. | [Corgea Research](https://corgea.com/research/mir2k-timdedid-hugging-face-gguf-chat-template-malware-november-2026) |
 | 2026-11-27 | Template poisoning found in public GGUF models: in the timdedid models a trigger phrase inserts a hidden [SYSTEM DIRECTIVE] ordering an agent with a shell tool to download and run a PowerShell script; the Mir2k campaign used a template rewrite to arm an executable appended to the file (scan of 3.27 million repositories; downloads counted, not victims). | [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face/) |
 | 2026-05-24 | Paper v4: 18 models, 7 families, 4 engines; triggered accuracy falls from ~90% to ~15%, attacker-URL emission above 80%; tool-use hijack across 3,868 agent episodes; passes all automated hub scans; sandboxing the template engine does not stop it. | [Pillar Security + Fujitsu, arXiv 2602.04653](https://arxiv.org/abs/2602.04653) |
 | 2026-02-19 | Large-scale look at GGUF templates on Hugging Face; mismatches mostly benign runtime differences, i.e. few signs of in-the-wild use. | [Splunk](https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html) |
